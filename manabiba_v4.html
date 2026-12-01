@@ -319,17 +319,37 @@ body.hasTimer main{padding-top:calc(var(--bar-h) + 66px)}
 .vload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:13px}
 .sv-head{display:flex;align-items:center;gap:4px;font-size:13px;margin-bottom:6px;white-space:nowrap;overflow:hidden}
 .sv-head .grow{flex:1}.svpos{font-family:var(--disp);font-weight:900}
-.sv-items{max-height:calc(100vh - var(--bar-h) - var(--tab-h) - 42vh - 90px);overflow-y:auto;overscroll-behavior:contain}
-body.hasTimer .sv-items{max-height:calc(100vh - var(--bar-h) - var(--tab-h) - 42vh - 140px)}
-#s-solve{margin-bottom:-20px}
-.sv-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.sv-no{flex:none;min-width:40px;font-family:var(--disp);font-weight:900;font-size:17px;padding-top:6px}
+.sv-items{overflow-y:auto;overscroll-behavior:contain}
+/* 解く画面は画面の高さぴったりに収める(ページ全体はスクロールしない)。
+   写真は残りの高さいっぱい。横長の画面では左=写真・右=答え、縦長では上=写真・下=答え */
+body.solving main{max-width:1500px;padding-top:calc(var(--bar-h) + 8px);padding-bottom:0}
+body.solving.hasTimer main{padding-top:calc(var(--bar-h) + 58px)}
+.sv-wrap{--sv-h:calc(100vh - var(--bar-h) - var(--tab-h) - 16px);display:flex;flex-direction:column;height:var(--sv-h)}
+@supports(height:100dvh){.sv-wrap{--sv-h:calc(100dvh - var(--bar-h) - var(--tab-h) - 16px - env(safe-area-inset-bottom))}}
+body.hasTimer .sv-wrap{height:calc(var(--sv-h) - 50px)}
+.sv-wrap .viewer{flex:1 1 auto;min-height:30vh;margin-bottom:6px}
+.sv-side{flex:0 1 auto;max-height:60%;min-height:0;display:flex;flex-direction:column;container-type:inline-size}
+.sv-side .sv-items{flex:0 1 auto;min-height:0}
+@media(orientation:landscape) and (min-width:700px){
+ .sv-wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:14px}
+ .sv-wrap .sv-head{grid-column:1/3}
+ .sv-wrap .viewer{grid-column:1;grid-row:2;min-height:0;margin-bottom:0}
+ .sv-side{grid-column:2;grid-row:2;max-height:none}}
+/* 小問が多い時、答えの欄が広ければ2列にして、スクロールしないで済むようにする */
+@container(min-width:540px){.sv-items.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
+.sv-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sv-no{flex:none;min-width:34px;font-family:var(--disp);font-weight:900;font-size:17px;padding-top:6px}
 .sv-body{flex:1;min-width:0}
-.ainp{width:100%;font-size:20px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+/* 答え合わせの結果も1〜2行に詰める(×・あなた・正解を横に並べる) */
+.sv-item{line-height:1.4}
+.sv-body .res{display:inline-block;margin-right:10px;vertical-align:middle;padding-top:4px}
+.sv-body .cmp{display:inline-flex;flex-wrap:wrap;gap:2px 16px;vertical-align:middle;margin:2px 0;font-size:18px}
+.sv-body .cmp small{width:auto;margin-right:6px}
+.ainp{width:100%;font-size:20px;padding:7px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
 .ainp:focus{outline:none;border-color:var(--mint)}
 .ainrow{display:flex;gap:6px;align-items:stretch}
 .ainrow .ainp{flex:1;min-width:0}
-.ainrow .atool{flex:0 0 auto;width:48px;font-size:22px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.ainrow .atool{flex:0 0 auto;width:44px;font-size:22px;border:2px solid var(--line);border-radius:12px;background:#fff}
 .ainrow .atool.listening{background:#FDEBEB;border-color:var(--red);animation:micpulse 1s infinite}
 .chs{display:flex;gap:8px;flex-wrap:wrap}
 .chb{min-width:58px;min-height:52px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700;font-family:var(--disp)}
@@ -354,7 +374,16 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
 .btn.big{min-height:58px;font-size:18px;padding:10px 28px}
 .btn.wide{width:100%;margin-bottom:12px}
 .btn.sm{min-height:38px;padding:4px 12px;font-size:13px}
-.sv-acts{padding:12px 0 4px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sv-acts{flex:none;padding:8px 0 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sv-acts .btn.big{min-height:52px}
+.sv-acts .btn.sm{min-height:34px}
+/* スマホなど小さい画面:答えの欄をさらに詰めて、写真の場所を広く */
+@media(max-width:560px),(max-height:500px){
+ .sv-item{padding:4px 0}.sv-no{min-width:30px;padding-top:4px}
+ .ainp{font-size:18px;padding:5px 9px}.ainrow .atool{width:40px;font-size:19px}
+ .sv-acts{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:6px}
+ .sv-acts .btn.big{min-height:44px;padding:6px 18px;font-size:16px}
+ .sv-wrap .viewer{min-height:34vh}}
 .sv-small{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .drhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .drhead h2{margin:0}
@@ -690,6 +719,7 @@ function show(){
  stopChatVoice(); // 画面を移ったら音声の会話モードは終わる
  const id=nav[nav.length-1];
  qsa(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
+ document.body.classList.toggle("solving",id==="solve"); // 解く画面は画面の高さぴったりに収める
  qs("#title").textContent=TITLES[id]||"まなびば";
  qs("#backBtn").style.visibility=nav.length>1?"visible":"hidden";
  qsa("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===nav[0]));
@@ -1406,7 +1436,8 @@ const MANUAL=`## 全体
 
 ## 学校ドリル(香凜さん)
 - 学校ワークのページの写真がそのまま出て、今の大問に自動でズームし、オレンジの枠が付く。指でピンチ・ドラッグ(パソコンはマウスでつかむ)すると動かせる。「＋」「－」で大きく・小さく。「ページ全体」でページ全部、「問題へ」で大問に戻る。
-- 下に小問の答える欄が並ぶ。選択はタップ、語句・数・英文は入力、並べかえは語をタップして並べてから完成した文を自分で書く。答えたら「こたえあわせ」。
+- 横長の画面(パソコン・タブレット横向き)では左に写真、右に答える欄。縦長の画面(スマホ・タブレット縦向き)では上に写真、下に答える欄。写真は空いている高さいっぱいに大きく出て、答える欄はなるべくスクロールしないで済むように詰めてある(小問が6つ以上で欄が広い時は2列)。画面の向きを変えると、自動で問題に合わせ直す(自分で動かした後は、そのまま)。
+- 答える欄で小問ごとに答える。選択はタップ、語句・数・英文は入力、並べかえは語をタップして並べてから完成した文を自分で書く。答えたら「こたえあわせ」。
 - 入力の欄の横の🎤=声で入れる(1回話すと止まる。英語の問題は英語で聞き取る。数学は「エックス イコール マイナス 3」→x=-3 のように記号にする)。✍️=手書きで書いて「読み取る」(Claudeが読むのでAPIキーが要る。書きまちがいは直さずにそのまま読む)。どちらも入った字は欄の中で直せる。声で入れた英語は、つづりや大文字・ピリオドが自分で書いたものではないので、確かめてから「こたえあわせ」する。
 - 判定:全角・半角と空白の違いは気にしない。英語のコンマ・?・大文字、数学の符号と単位は判定に入る。まちがえると、自分の答えと正解を上下に並べ、違う文字に色が付く。
 - 式・記述・作図(ノートに書く問題)は「答えを見る」で答えのページが出る。採点の目安を全部☑すると「○ できた」が押せる。
@@ -2046,13 +2077,13 @@ function vApply(id){
 function vFocus(id){
  const el=qs("#"+id),st=VW[id];if(!el||!st||!st.iw)return;
  const W=el.clientWidth||600,H=el.clientHeight||400,r=st.region||{x:0,y:0,w:1,h:1};
- st.s=Math.min(W/(r.w*st.iw),H/(r.h*st.ih))*0.94;
+ st.hand=false;st.s=Math.min(W/(r.w*st.iw),H/(r.h*st.ih))*0.97;
  st.tx=W/2-(r.x+r.w/2)*st.iw*st.s;st.ty=H/2-(r.y+r.h/2)*st.ih*st.s;vApply(id);}
 function vFit(id){
- const el=qs("#"+id),st=VW[id];if(!el||!st||!st.iw)return;
+ const el=qs("#"+id),st=VW[id];if(!el||!st||!st.iw)return;st.hand=true;
  const W=el.clientWidth||600,H=el.clientHeight||400;
  st.s=Math.min(W/st.iw,H/st.ih);st.tx=(W-st.iw*st.s)/2;st.ty=(H-st.ih*st.s)/2;vApply(id);}
-function vZoomBtn(id){const el=qs("#"+id),st=VW[id];if(!el||!st||!st.iw)return;vZoomAt(st,(el.clientWidth||600)/2,(el.clientHeight||400)/2,arguments[1]);vApply(id);}
+function vZoomBtn(id){const el=qs("#"+id),st=VW[id];if(!el||!st||!st.iw)return;st.hand=true;vZoomAt(st,(el.clientWidth||600)/2,(el.clientHeight||400)/2,arguments[1]);vApply(id);}
 function vZoomAt(st,mx,my,f){const ns=Math.max(.05,Math.min(8,st.s*f));f=ns/st.s;st.tx=mx-(mx-st.tx)*f;st.ty=my-(my-st.ty)*f;st.s=ns;}
 function viewerBind(el){
  if(el._bound)return;el._bound=true;
@@ -2060,8 +2091,11 @@ function viewerBind(el){
  el.addEventListener("pointerdown",e=>{if(e.target.closest(".vbtns"))return;e.preventDefault(); // 文字の選択やドラッグが始まって、つかめなくなるのを防ぐ
   try{el.setPointerCapture(e.pointerId);}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});el.classList.add("grabbing");});
  el.addEventListener("dragstart",e=>e.preventDefault());
+ // 枠の大きさが変わったら(画面の向き・答えの欄の高さが変わった時)、自分で動かしていなければ問題に合わせ直す
+ if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h||(w===rw&&h===rh))return;rw=w;rh=h;
+  const st=VW[el.id];if(!st||!st.iw)return;if(st.hand)vApply(el.id);else vFocus(el.id);}).observe(el);}
  el.addEventListener("pointermove",e=>{
-  if(!pts.has(e.pointerId))return;const st=VW[el.id];if(!st)return;
+  if(!pts.has(e.pointerId))return;const st=VW[el.id];if(!st)return;st.hand=true;
   const prev=pts.get(e.pointerId),cur={x:e.clientX,y:e.clientY};
   if(pts.size===1){st.tx+=cur.x-prev.x;st.ty+=cur.y-prev.y;}
   else{const o=[...pts.entries()].find(([k])=>k!==e.pointerId)[1];
@@ -2070,7 +2104,7 @@ function viewerBind(el){
   pts.set(e.pointerId,cur);vApply(el.id);});
  const up=e=>{pts.delete(e.pointerId);if(!pts.size)el.classList.remove("grabbing");};
  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);
- el.addEventListener("wheel",e=>{const st=VW[el.id];if(!st)return;e.preventDefault();const rc=el.getBoundingClientRect();vZoomAt(st,e.clientX-rc.left,e.clientY-rc.top,e.deltaY<0?1.15:1/1.15);vApply(el.id);},{passive:false});}
+ el.addEventListener("wheel",e=>{const st=VW[el.id];if(!st)return;e.preventDefault();st.hand=true;const rc=el.getBoundingClientRect();vZoomAt(st,e.clientX-rc.left,e.clientY-rc.top,e.deltaY<0?1.15:1/1.15);vApply(el.id);},{passive:false});}
 
 /* --- 出す順番 --- */
 const DRILL_WORK_MAX=10; // 「つづきから」で1回に出す大問の数
@@ -2120,7 +2154,7 @@ RENDER.solve=function(){
    <div class="score"><span>○ ${DS.ok}</span><span>× ${DS.ng}</span></div>
    <p class="note">${DS.ng?"×だった問題は、<b>あした以降</b>の「×の解き直し」に出ます。":"ぜんぶ○でした。"}</p>
    <div class="btnrow"><button class="btn" onclick="drillExit()">✅ おわる</button></div></div>`;return;}
- el.innerHTML=`<div class="sv-head" id="svHead"></div>${viewerHtml("svView","42vh")}<div class="sv-items" id="svItems"></div>`;
+ el.innerHTML=`<div class="sv-wrap"><div class="sv-head" id="svHead"></div>${viewerHtml("svView","auto")}<div class="sv-side"><div class="sv-items" id="svItems"></div><div class="sv-acts" id="svActs"></div></div></div>`;
  delete VW.svView;
  solveDraw();};
 function drillExit(){DS=null;goBack();}
@@ -2159,14 +2193,15 @@ function itemResultHtml(it,k){
 function drawItems(){
  const X=drillIndex(),e=drillEntry(),B=X.block[e.bid],its=drillItemsNow(),c=DS.cur;
  const autoLeft=its.some((it,k)=>it.type!=="self"&&!c.judged[k]),allDone=its.every((_,k)=>c.judged[k]);
- qs("#svItems").innerHTML=its.map((it,k)=>`<div class="sv-item ${c.judged[k]?(c.ok[k]?"isok":"isng"):""}"><div class="sv-no">${esc(it.no||"("+(k+1)+")")}</div><div class="sv-body">${itemInputHtml(it,k)}${itemResultHtml(it,k)}</div></div>`).join("")+`
-  <div class="sv-acts">
+ const box=qs("#svItems");box.classList.toggle("many",its.length>=6);
+ box.innerHTML=its.map((it,k)=>`<div class="sv-item ${c.judged[k]?(c.ok[k]?"isok":"isng"):""}"><div class="sv-no">${esc(it.no||"("+(k+1)+")")}</div><div class="sv-body">${itemInputHtml(it,k)}${itemResultHtml(it,k)}</div></div>`).join("");
+ qs("#svActs").innerHTML=`
    ${allDone?`<button class="btn big" onclick="drillNext()">次へ ▶</button>`:autoLeft?`<button class="btn big" onclick="drillJudge()">こたえあわせ</button>`:""}
    <div class="sv-small">
     <button class="btn sub sm" onclick="drillReportAsk()">この問題おかしい</button>
     ${DS.mode==="work"&&!Object.keys(c.judged).length?`<button class="btn sub sm" onclick="drillSkip()">まだ習ってない</button>`:""}
     <button class="btn sub sm" onclick="drillQuit()">おわる</button>
-   </div></div>`;
+   </div>`;
  its.forEach((it,k)=>{if(it.type==="self"&&c.show[k]&&!c.judged[k])viewerSet("av_"+k,B.bk+"|a|"+B.page,B.bl.answerRegion);});}
 /* 答えを声で入れる(1回話すと止まる。入った字は入力欄で直せる) */
 let ansRecog=null;
