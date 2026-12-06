@@ -223,6 +223,7 @@ body.hasTimer main{padding-top:calc(var(--bar-h) + 66px)}
 .chip.t-A{background:var(--pink-soft);border-color:var(--pink)}
 .chip.t-memo{background:var(--blue-soft);border-color:var(--blue)}
 .chip.t-off{background:#eee;color:var(--ink-soft)}
+.chip.t-hometest{background:#f9eeda;border-color:#e0a83a}
 .prows{display:flex;flex-direction:column;gap:10px}
 .prow{display:flex;align-items:stretch;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:8px 12px 8px 8px}
 .prow.next{border-color:var(--mint);background:var(--mint-soft);box-shadow:0 0 0 3px rgba(95,181,151,.25)}
@@ -292,6 +293,7 @@ body.hasTimer main{padding-top:calc(var(--bar-h) + 66px)}
 .calc.t-A{background:var(--pink-soft);border-color:var(--pink)}
 .calc.t-memo{background:var(--blue-soft);border-color:var(--blue)}
 .calc.t-off{background:#eee}
+.calc.t-hometest{background:#f9eeda;border-color:#e0a83a}
 .calc.today{box-shadow:0 0 0 2.5px var(--ink)}
 .calc .cn{font-size:13px;font-weight:700}
 .calc .ck{font-family:var(--disp);font-weight:900;font-size:16px}
@@ -1481,16 +1483,17 @@ const MANUAL=`## 全体
   - 前日の×・学校ワーク:ドリルができるまではチェックだけ。直し・休憩もチェックだけ。
 - 行をタップすると「時間の目安タイマー」が上に出て、時間が来るとやさしい音が鳴る。時間は目安で、つづけてもよい。「✓ おわった」でチェックが付く。「とめる」で止まる。大事なのは時間ではなく順番。
 - 全部チェックすると「今日はおわり!」と出る。
-- 日の種類ごとのやること: 通常=①前日の×15分 ②暗記15分 ③スタサプ「今週のミッション」30分 ④休憩15分 ⑤学校ワーク40分 ⑥直し20分。暗記＋直し(夜練・試合など時間が少ない日)=①前日の×15分 ②暗記(英単語か漢字)。暗記のみ=暗記15分。休み=何もなし。
+- 日の種類ごとのやること: 通常=①前日の×15分 ②暗記15分 ③スタサプ「今週のミッション」30分 ④休憩15分 ⑤学校ワーク40分 ⑥直し20分。暗記＋直し(夜練・試合など時間が少ない日)=①前日の×15分 ②暗記(英単語か漢字)。暗記のみ=暗記15分。休み=何もなし。自宅テスト(月1回)=①自宅テスト50分 ②丸つけ10分(おうちの人) ③☆と空欄の直し20分(前日の×・暗記は無し)。
+- 毎週日曜が「通常」の日(テスト前の1〜3期でない時)は、②暗記のあとに「計算10分」(計算プリント、Claudeが月1回まとめて作る)が入り、スタサプが20分になる(1日の合計は同じ)。日曜が通常でない週は入らない(次の週へ持ち越さない)。行の番号①②…は並び順でふり直す。
 - ②〜⑤はその日のメイン教科でそろえる。暗記の中身は、国語=漢字、英語=英単語、社会=社会、理科=理科、数学=英単語。
 - メイン教科は、「通常」の日ごとに 国語→数学→社会→理科→英語→数学 の順で回る(暗記＋直し・暗記のみ・休みの日は順番が進まない)。
 - テスト日の前は、テストの前日に終わるよう1期→2期→3期と自動で切り替わる(初期値は5日・5日・3日)。日数は「通常」の日だけで数える(暗記のみ・暗記＋直し・休み・テストの日は数えず、その分だけ前の日へ繰り上がる)。2日続くテストは、両方の日をテスト日として登録する。③スタサプはテスト対策の講座、④⑤は期ごとの中身(1期=検査とワーク1回目、2期=解き直し1回目、3期=解き直し2回目と模擬テスト)に変わる。
 
 ## 日課表の設定(カレンダー)
-- 上のボタンで「ぬる種類」を選び、日をタップすると、その日がその種類になる。通常・暗記＋直し(夜練・試合など時間が少ない日)・暗記のみ・休み。初期値はすべて通常。
+- 上のボタンで「ぬる種類」を選び、日をタップすると、その日がその種類になる。通常・暗記＋直し(夜練・試合など時間が少ない日)・暗記のみ・休み・🧪自宅テスト(月1回の本番形式のテストの日)。初期値はすべて通常。自宅テストの日はメイン教科の順番が進まない。
 - 「🎯メイン教科」を選んで「通常」の日をタップすると、その日のメイン教科を手で入れ替えられる(小テストの日など)。飛ばした教科は消えずに、次のB日へ回る。「自動にもどす」で戻せる。
 - 「📝テスト日」を選んで、テストの初日をタップすると登録される(もう一度タップで消える)。下の「テスト前の日数」で、1期・2期・3期の日数を変えられる。
-- カレンダーの日の下の字は、国数社理英=その日のメイン教科、直=暗記＋直し、暗=暗記のみ、休=休み。1〜3期=テスト前の期。
+- カレンダーの日の下の字は、国数社理英=その日のメイン教科、直=暗記＋直し、暗=暗記のみ、休=休み、自=自宅テスト。1〜3期=テスト前の期。
 - カレンダーは下のボタンからいつでも見られる(香凜さんは見るだけ)。日課表を変えられるのは保護者モード(🔑)の中だけ。
 - 日課表を変えたいときは、ここで日をタップして直す。直したものは保存されるので、保存ボタンは無い。
 
@@ -1704,7 +1707,7 @@ Object.assign(TITLES,{card:"暗記カード",cman:"🃏 カード管理",cimp:"�
 /* ---------- 3段階目:日課表(今日の日課・カレンダー・今週・時間の目安タイマー) ----------
  * 日の種類 B/A/暗記のみ/休み。メイン教科は B日 ごとに 国→数→社→理→英→数 の順で回る(日付から計算するので、保存は日ごとの種類・手で変えたメイン教科・チェックだけ)。
  * D.plan = {anchor, days:{日付:{type,main}}, tests:[{date}], phase:[1期,2期,3期の日数], done:{日付:{行:true}}, timer} */
-const DAY_TYPES={B:"通常",A:"暗記＋直し",memo:"暗記のみ",off:"休み"};
+const DAY_TYPES={B:"通常",A:"暗記＋直し",memo:"暗記のみ",off:"休み",hometest:"自宅テスト"};
 const MAINS=[{id:"jpn",name:"国語",ch:"国"},{id:"math",name:"数学",ch:"数"},{id:"soc",name:"社会",ch:"社"},{id:"sci",name:"理科",ch:"理"},{id:"eng",name:"英語",ch:"英"}];
 const ROT=["jpn","math","soc","sci","eng","math"];
 const mainName=id=>(MAINS.find(m=>m.id===id)||{}).name||"";
@@ -1769,17 +1772,25 @@ function planDayInfo(iso){
  const mn=mainName(main),memo=planMemoOf(type,main,iso),rows=[];
  const X={key:"x",no:"①",title:"前日の×",hint:"きのうの×を解き直す",min:15,act:"drill"};
  const M={key:"memo",no:"②",title:"暗記",hint:memo.label+"の暗記カード",min:15,act:"cards",sub:memo.sub};
- if(sc&&sc.length){ // 予定がある日は、日の種類(暗記＋直し・暗記のみ)にかかわらず予定を出す
+ if(sc&&sc.length&&type!=="hometest"){ // 自宅テスト日は、テスト・丸つけ・直しだけにする
   rows.push(X,M);
   sc.forEach((s,i)=>rows.push({key:"e"+(i+1),no:CIRC[i+2]||"・",title:s.title,hint:s.hint,min:s.min,act:s.act==="drill"?"drill":"none"}));
+ }else if(type==="hometest"){ // 月1回の自宅テストの日(カレンダーで保護者が決める)
+  rows.push(
+   {key:"ht",no:"①",title:"自宅テスト",hint:"印刷した問題用紙で。時間をはかって、決まり4つを守る",min:50,act:"none"},
+   {key:"htmark",no:"②",title:"丸つけ",hint:"おうちの人が丸つけ。点・大問ごとの時刻・☆と空欄の数をメモ",min:10,act:"none"},
+   {key:"htfix",no:"③",title:"☆と空欄の直し",hint:"☆をつけた問題と空欄を、もう一度解く",min:20,act:"none"});
  }else if(type==="B"){
+  const calcDay=dowOf(iso)===0&&!ph.phase; // 毎週日曜(テスト前の期でない通常の日)だけ「計算10分」。やらなくても翌週へは持ち越さない
   rows.push(X,M,
-   {key:"sapuri",no:"③",title:"スタサプ",hint:"スタサプ "+mn+(ph.phase?" テスト対策の講座":" 今週のミッション"),min:30,act:"link"},
+   ...(calcDay?[{key:"calc",no:"",title:"計算10分",hint:"計算プリント(今週の1枚)。入試の大問1と同じ計算",min:10,act:"none"}]:[]),
+   {key:"sapuri",no:"③",title:"スタサプ",hint:"スタサプ "+mn+(ph.phase?" テスト対策の講座":" 今週のミッション"),min:calcDay?20:30,act:"link"},
    {key:"rest",no:"④",title:"休憩",hint:"ひと息つく",min:15,act:"none"},
    {key:"work",no:"⑤",title:ph.phase?PH_TEXT[ph.phase].t:"学校ワーク",hint:ph.phase?PH_TEXT[ph.phase].h:"学校ワーク "+mn,min:40,act:"drill"},
    {key:"fix",no:"⑥",title:"直し",hint:"答えを見て理解する",min:20,act:"none"});
  }else if(type==="A"){rows.push(X,{...M,hint:memo.label+"の暗記カード(すきま時間)"});}
  else if(type==="memo"){rows.push({...M,no:"①"});}
+ rows.forEach((r,i)=>{r.no=CIRC[i]||"・";}); // 行の番号は並び順でふり直す
  return {iso,type,main,mn,phase:ph.phase,left:ph.left,rows};}
 const planDone=iso=>planInit().done[iso]||{};
 function planMark(iso,key,on){
@@ -1895,13 +1906,13 @@ RENDER.home=function(){
 
 /* --- 保護者:カレンダー --- */
 let calMonth=null,calMode="A";
-const CAL_MODES=[["B","通常"],["A","暗記＋直し"],["memo","暗記のみ"],["off","休み"],["main","🎯 メイン教科"],["test","📝 テスト日"]];
+const CAL_MODES=[["B","通常"],["A","暗記＋直し"],["memo","暗記のみ"],["off","休み"],["hometest","🧪 自宅テスト"],["main","🎯 メイン教科"],["test","📝 テスト日"]];
 function calShift(n){const [y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-1+n,1);calMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");renderCurrent();}
 const calCanEdit=()=>document.body.classList.contains("parent");
 function calTap(iso){
  if(!calCanEdit())return;
  const p=planInit();
- if(["B","A","memo","off"].includes(calMode)){
+ if(["B","A","memo","off","hometest"].includes(calMode)){
   const e=p.days[iso]||{};e.type=calMode;
   if(calMode!=="B")delete e.main;
   if(calMode==="B"&&!e.main)delete p.days[iso];else p.days[iso]=e;
@@ -1931,7 +1942,7 @@ RENDER.cal=function(){
  const end=addDaysIso(last,(7-(dowOf(last)+6)%7-1)%7);
  for(let d=start;d<=end;d=addDaysIso(d,1))cells.push(d);
  const mm=planMainMap(end),td=today();
- const hint={B:"日をタップすると「通常」(約2時間)になります",A:"日をタップすると「暗記＋直し」(夜練・試合など時間が少ない日)になります",memo:"日をタップすると「暗記のみ」になります",off:"日をタップすると「休み」になります",main:"B日をタップして、メイン教科を入れ替えます",test:"テストの初日をタップ(もう一度で消えます)"}[calMode];
+ const hint={B:"日をタップすると「通常」(約2時間)になります",A:"日をタップすると「暗記＋直し」(夜練・試合など時間が少ない日)になります",memo:"日をタップすると「暗記のみ」になります",off:"日をタップすると「休み」になります",hometest:"日をタップすると「自宅テスト」の日になります(月1回。その日の日課はテスト・丸つけ・直しの3つ)",main:"B日をタップして、メイン教科を入れ替えます",test:"テストの初日をタップ(もう一度で消えます)"}[calMode];
  const ed=calCanEdit();
  qs("#s-cal").innerHTML=(ed?`
   <div class="segs">${CAL_MODES.map(([k,l])=>`<button class="${k===calMode?"on":""}" onclick="calMode='${k}';renderCurrent()">${l}</button>`).join("")}</div>
@@ -1943,12 +1954,12 @@ RENDER.cal=function(){
      const inM=d.slice(0,7)===calMonth,type=planTypeOf(d),isTest=p.tests.some(x=>x.date===d);
      const ph=type==="B"?planPhaseOf(d).phase:0;
      const mk=type==="B"?mainCh(mm[d]):"";
-     const tl=type==="B"?"":({A:"直",memo:"暗",off:"休"}[type]);
+     const tl=type==="B"?"":({A:"直",memo:"暗",off:"休",hometest:"自"}[type]);
      return `<button class="calc t-${type} ${inM?"":"out"} ${d===td?"today":""}" onclick="calTap('${d}')">
        <span class="cn">${Number(d.slice(8))}</span>
        <span class="ck">${isTest?"📝":(tl||mk)}</span>
        <span class="cp">${ph?ph+"期":""}</span></button>`;}).join("")}</div>
-   <p class="note" style="margin-top:6px">日の下の字:国数社理英=その日のメイン教科、直=暗記＋直し、暗=暗記のみ、休=休み。1〜3期=テスト前の期。</p>
+   <p class="note" style="margin-top:6px">日の下の字:国数社理英=その日のメイン教科、直=暗記＋直し、暗=暗記のみ、休=休み、自=自宅テスト。1〜3期=テスト前の期。</p>
   </div>
   ${ed?`<div class="card"><h2>📝 テスト前の日数</h2>
    <p class="note" style="margin-bottom:8px">テストの前日に終わるよう、1期→2期→3期と自動で切り替わります。${p.tests.length?`<br>登録ずみのテスト日:${p.tests.map(t=>mdOf(t.date)).join("、")}`:`<br>テスト日は上の「📝 テスト日」で日をタップして入れます。`}</p>
