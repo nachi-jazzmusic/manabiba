@@ -90,6 +90,39 @@ body.parent .tabbar{display:none}
 @media(max-width:560px){.unit{grid-template-columns:1fr}.unit h3{padding-top:0}}
 .dchip.done{background:var(--mint-soft);border-color:var(--mint)}
 .dchip.none{color:var(--ink-soft);border-style:dashed}
+/* 暗記カードの札の色分け(2026-12-13):
+   done=ぜんぶ🟢(濃い緑・数字の前に✓)/part=一度でもやった・まだ緑でない(薄い緑+下に進みの棒)/none=未着手(点線) */
+.dchip.done{background:#CBEBDD;border-color:var(--mint);border-width:2px}
+.dchip.done small{color:#2F7D61}
+.dchip.done small::before{content:"✓ "}
+.dchip.part{position:relative;overflow:hidden;background:#F2FAF6;border-color:#A9D9C6;padding-bottom:7px}
+.dchip.part::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--p,0%);background:var(--mint);border-radius:0 99px 99px 0}
+.dchip small.cnt{font-family:var(--disp);font-weight:900;font-size:14px;color:var(--ink)}
+.dchip.none small.cnt{font-weight:700;font-size:12.5px;color:var(--ink-soft)}
+.dchip .dtags{display:flex;gap:4px;align-items:center;flex-shrink:0;margin-left:auto}
+.dchip .nb{font-style:normal;font-size:10.5px;font-weight:700;padding:0 6px;border-radius:99px;white-space:nowrap;line-height:1.6}
+.dchip .nb.ato{background:#FFE7B8;color:#8A5A00}
+.dchip .nb.re{background:#fff;border:1px solid var(--mint);color:#2F7D61}
+.unit h3 .ucnt{display:block;margin-top:3px;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.unit h3 .ucnt b{color:#2F7D61}
+/* 「あと少しで緑」と色の見本 */
+.cnear{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.cnear .btn{min-height:40px;padding:6px 14px;font-size:14px}
+.clegend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-soft);margin-bottom:8px}
+.clegend i{display:inline-block;width:18px;height:11px;border-radius:4px;border:1.5px solid var(--line);vertical-align:-1px;margin-right:3px}
+.clegend i.d{background:#CBEBDD;border-color:var(--mint)}
+.clegend i.p{background:linear-gradient(to top,var(--mint) 3px,#F2FAF6 3px);border-color:#A9D9C6}
+.clegend i.n{border-style:dashed}
+/* まとめての終わり画面:セットごとの一覧 */
+.cr-sets{max-width:460px;margin:10px auto 0;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:6px 12px;background:#fff}
+.cr-sets div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.cr-sets div:last-child{border-bottom:none}
+.cr-sets span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-sets b{flex-shrink:0}
+.cr-sets b.g{color:#2F7D61}
+.cr-sets b.a{color:#8A5A00}
+.cr-resume{background:var(--mint-soft);border:1.5px solid var(--mint);border-radius:12px;padding:6px 10px;margin-bottom:8px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cr-resume .grow{flex:1;min-width:0}
 
 /* 保護者モード:タイルで並べ、なるべくスクロールさせない */
 .ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
@@ -803,16 +836,23 @@ const RENDER={
   const mine=decks.filter(d=>cardsSub==="other"?!SUBJECTS.some(s=>s.id===d.sub):d.sub===cardsSub);
   const units=[];mine.forEach(d=>{const u=d.unit||"単元なし";let g=units.find(x=>x.u===u);if(!g){g={u,ds:[]};units.push(g);}g.ds.push(d);});
   const nCards=mine.reduce((a,d)=>a+(d.cards||[]).length,0),nOk=mine.reduce((a,d)=>a+(d.cards||[]).filter(c=>c.gs>=1).length,0);
+  const near=cardsNearDecks(mine);
+  const nearLeft=near.reduce((a,d)=>a+(d.cards||[]).filter(c=>!(c.gs>=1)).length,0);
   qs("#s-cards").innerHTML=`
-   <p class="note" style="margin-bottom:8px">やりたいデッキをタップ。緑=ぜんぶ🟢、点線=まだやっていない。</p>
+   <p class="note" style="margin-bottom:6px">やりたいデッキをタップ。とちゅうのデッキは、つづきから始まります。</p>
+   <div class="clegend"><span><i class="d"></i>ぜんぶ🟢</span><span><i class="p"></i>とちゅう(下の棒=🟢の多さ)</span><span><i class="n"></i>まだ</span></div>
    <div class="segs">${subs.map(s=>`<button class="${s.id===cardsSub?"on":""}" onclick="cardsSub='${s.id}';renderCurrent()">${esc(s.name)}</button>`).join("")}</div>
    <div class="card">
-    <p class="note" style="margin-bottom:8px">${mine.length}デッキ・${nCards}枚(うち🟢 ${nOk}枚)</p>
-    ${units.map(g=>`<div class="unit"><h3>${esc(g.u)}${g.ds.length>1?`<button class="ugo" onclick="startCards([${g.ds.map(d=>decks.indexOf(d)).join(",")}],'${esc(g.u).replace(/'/g,"")}')">まとめて▶</button>`:""}</h3><div class="chips">${deckGroups(g.ds).map(grp=>`<div class="dgroup">${grp.map(d=>{
-      const cs=d.cards||[],ok=cs.filter(c=>c.gs>=1).length,used=cs.some(c=>c.last);
-      const cls=cs.length&&ok===cs.length?"done":(!used?"none":"");
+    <p class="note" style="margin-bottom:8px">${mine.length}デッキ・${nCards}枚(うち🟢 ${nOk}枚)・緑のデッキ ${mine.filter(deckAllDone).length}/${mine.length}</p>
+    ${near.length?`<div class="cnear"><button class="btn" onclick="startCards([${near.map(d=>decks.indexOf(d)).join(",")}],'あと少しで緑',{near:true})">🌱 あと少しで緑(${near.length}デッキ・${nearLeft}枚)</button><span class="note">あと1〜2枚で緑になるデッキの、まだ🟢でないカードだけ</span></div>`:""}
+    ${units.map(g=>{
+      const gi=g.ds.map(d=>decks.indexOf(d)),gr=g.ds.length>1?cardsResumeLeft(gi):0,gDone=g.ds.filter(deckAllDone).length;
+      return `<div class="unit"><h3>${esc(g.u)}${g.ds.length>1?`<button class="ugo" onclick="startCards([${gi.join(",")}],'${esc(g.u).replace(/'/g,"")}')">${gr?`つづき▶(あと${gr}枚)`:"まとめて▶"}</button><span class="ucnt">${g.ds.length}デッキ中 <b>${gDone}</b> デッキが緑</span>`:""}</h3><div class="chips">${deckGroups(g.ds).map(grp=>`<div class="dgroup">${grp.map(d=>{
+      const i=decks.indexOf(d),cs=d.cards||[],ok=cs.filter(c=>c.gs>=1).length,used=cs.some(c=>c.last),left=cs.length-ok;
+      const cls=cs.length&&ok===cs.length?"done":(!used?"none":"part");
+      const pct=cs.length?Math.round(ok/cs.length*100):0,rl=cardsResumeLeft([i]);
       const nm=deckShortName(d);
-      return `<div class="dchip tap ${cls}" title="${esc(nm)}" onclick="startCards([${decks.indexOf(d)}])"><span>${esc(nm)}</span><small>${ok}/${cs.length}</small></div>`;}).join("")}</div>`).join("")}</div></div>`).join("")}
+      return `<div class="dchip tap ${cls}" style="--p:${pct}%" title="${esc(nm)}${rl?`(つづき あと${rl}枚)`:""}" onclick="startCards([${i}])"><span>${esc(nm)}</span><div class="dtags">${rl?`<em class="nb re">▶つづき</em>`:""}${cls!=="done"&&left===1?`<em class="nb ato">あと1</em>`:""}<small class="cnt">${ok}/${cs.length}</small></div></div>`;}).join("")}</div>`).join("")}</div></div>`;}).join("")}
    </div>`;},
  links(){
   const ls=D.links||[];
@@ -1144,22 +1184,68 @@ function todayCardLog(){
  if(!D.cards.cardLog[t])D.cards.cardLog[t]=[];
  return D.cards.cardLog[t];}
 let CR=null; // 今やっているカードの状態(画面用・保存しない)
-function startCards(idxs,name){
+/* --- つづきから(2026-12-13) ---
+ * 1周(デッキの全部のカード)の途中で「やめる」・画面を閉じた時、そのデッキ(まとめて▶はその組み合わせ)の
+ * 「この周でやったカードと判定」を D.cards.resume[キー] に残す。キー=デッキ名(フル)を改行でつないだもの。
+ * 形:{log:[{q,v}], at:"YYYY-MM-DD"}。次に同じデッキを開くと、やったカードを飛ばしてつづきから始まる。
+ * 1周おわった時・「最初から」を押した時に消す。まちがえた◯枚をもう一度・あと少しで緑 は短いので残さない。
+ * 🟢🟡🔴の記録(lv/gs/last)と今日のカンペ(cardLog)は今までどおりカードを押すたびに付くので、ここは「どこまでやったか」だけ。 */
+const cardsResumeKey=idxs=>idxs.map(i=>deckNameOf(D.cards.decks[i])).join("\n");
+const cardsResumeAll=()=>{if(!D.cards.resume||typeof D.cards.resume!=="object")D.cards.resume={};return D.cards.resume;};
+const cardsResumeValid=r=>!!(r&&Array.isArray(r.log)&&r.log.length&&/^\d{4}-\d{2}-\d{2}$/.test(r.at||"")&&Number.isFinite(daysBetween(r.at,today()))&&daysBetween(r.at,today())<=30);
+/** このデッキ(の組み合わせ)のつづきが何枚のこっているか(つづきが無ければ0) */
+function cardsResumeLeft(idxs){
+ const all=D.cards.resume||{},key=cardsResumeKey(idxs),r=all[key];if(!r)return 0;
+ if(!cardsResumeValid(r)){delete cardsResumeAll()[key];save("cards");return 0;}
+ const cnt=new Map();r.log.forEach(x=>cnt.set(x.q,(cnt.get(x.q)||0)+1));
+ let left=0;idxs.forEach(i=>(D.cards.decks[i].cards||[]).forEach(c=>{const n=cnt.get(c.q)||0;if(n)cnt.set(c.q,n-1);else left++;}));
+ return left;}
+function cardsSaveResume(){
+ if(!CR||!CR.full)return;
+ const all=cardsResumeAll();
+ if(!CR.log.length||CR.i>=CR.queue.length)delete all[CR.rkey];
+ else all[CR.rkey]={log:CR.log.map(x=>({q:x.q,v:x.v})),at:today()};
+ // 30日より古いつづきは捨てる(デッキを消した・名前を変えた時のゴミが残らないように)
+ Object.keys(all).forEach(k=>{if(!cardsResumeValid(all[k]))delete all[k];});}
+/** 保存してあるつづきを、今の CR にもどす(やったカードを前に、のこりを後ろに並べて、CR.i をのこりの先頭に) */
+function cardsRestoreResume(){
+ const all=D.cards.resume||{},r=all[CR.rkey];if(!r)return false;
+ if(!cardsResumeValid(r)){delete cardsResumeAll()[CR.rkey];save("cards");return false;}
+ const rest=cardsPool().slice(),done=[],log=[];
+ r.log.forEach(x=>{const k=rest.findIndex(c=>c.q===x.q);if(k<0)return;done.push(rest[k]);log.push({q:x.q,v:x.v});rest.splice(k,1);});
+ if(!done.length||!rest.length){delete cardsResumeAll()[CR.rkey];return false;}
+ CR.queue=done.concat(CR.shuffle?shuffleArr(rest):rest);CR.i=done.length;CR.log=log;
+ const last=new Map();log.forEach((x,k)=>last.set(done[k],x.v));
+ CR.wrong=done.filter(c=>last.get(c)<2).filter((c,k,a)=>a.indexOf(c)===k);
+ CR.resumed=done.length;return true;}
+/** つづきを捨てて、この組み合わせを最初から */
+function cardsRestart(){delete cardsResumeAll()[CR.rkey];save("cards");cardsBuildQueue();renderCurrent();}
+/** あと少しで緑:🟢でないカードが1〜2枚だけのこっているデッキ */
+const cardsNearDecks=ds=>ds.filter(d=>{const cs=d.cards||[],left=cs.filter(c=>!(c.gs>=1)).length;return cs.length>left&&left>=1&&left<=2;});
+function startCards(idxs,name,opt){
+ opt=opt||{};
  const decks=D.cards.decks;
  idxs=idxs.filter(i=>decks[i]&&(decks[i].cards||[]).length);
  if(!idxs.length){toast("カードがありません");return;}
  const prev=CR;
  CR={idxs,name:name||deckShortName(decks[idxs[0]]),mode:prev?prev.mode:"solve",shuffle:prev?prev.shuffle:false,
-  deckOf:new Map(),queue:[],i:0,wrong:[],log:[],last:null,busy:false,timer:null,shown:false,hint:false,sort:null};
+  deckOf:new Map(),queue:[],i:0,wrong:[],log:[],last:null,busy:false,timer:null,shown:false,hint:false,sort:null,
+  near:!!opt.near,rkey:cardsResumeKey(idxs),full:false,resumed:0,
+  // 終わり画面の「デッキごとの一覧」用:はじめた時の🟢の数
+  startOk:new Map(idxs.map(i=>[i,decks[i].cards.filter(c=>c.gs>=1).length]))};
  idxs.forEach(i=>decks[i].cards.forEach(c=>CR.deckOf.set(c,deckNameOf(decks[i]))));
+ // あと少しで緑:🟢でないカードだけを出す(そのデッキのカードを全部🟢にすれば緑になる)
+ if(CR.near)CR.pool=idxs.flatMap(i=>decks[i].cards.filter(c=>!(c.gs>=1)));
  cardsBuildQueue();
+ if(CR.full)cardsRestoreResume();
  goTo("card");}
-const cardsPool=()=>CR.idxs.flatMap(i=>D.cards.decks[i].cards);
+const cardsPool=()=>CR.pool?CR.pool.slice():CR.idxs.flatMap(i=>D.cards.decks[i].cards);
 function cardsBuildQueue(base){
  if(CR.timer){clearTimeout(CR.timer);CR.timer=null;}
  const b=base||cardsPool();
+ CR.full=!base&&!CR.near; // デッキの1周(つづきを残す対象)かどうか
  CR.queue=CR.shuffle?shuffleArr(b):b.slice();
- CR.i=0;CR.wrong=[];CR.log=[];CR.last=null;CR.busy=false;CR.shown=false;CR.hint=false;CR.sort=null;}
+ CR.i=0;CR.wrong=[];CR.log=[];CR.last=null;CR.busy=false;CR.shown=false;CR.hint=false;CR.sort=null;CR.resumed=0;}
 const cleanExp=e=>String(e||"").replace(/^📷[^\]]*\]\s*/,"");
 function cardFaceHtml(c){
  const explain=CR.mode==="explain";
@@ -1184,7 +1270,12 @@ function cardFlip(){
  box.classList.toggle("shown",CR.shown);box.innerHTML=cardFaceHtml(c);cardLoadImgs(c);}
 function cardHint(){CR.hint=true;const c=CR.queue[CR.i],box=qs("#crCard");if(c&&box){box.innerHTML=cardFaceHtml(c);cardLoadImgs(c);}}
 function cardMode(m){CR.mode=m;renderCurrent();}
-function cardShuffle(on){CR.shuffle=on;cardsBuildQueue();renderCurrent();}
+/** ランダムの切り替え:もうやったカードはそのまま、のこりだけを混ぜる/元の順にもどす(途中でも最初にもどらない) */
+function cardShuffle(on){
+ CR.shuffle=on;
+ const done=CR.queue.slice(0,CR.i),rest=CR.queue.slice(CR.i),ord=new Map(cardsPool().map((c,k)=>[c,k]));
+ CR.queue=done.concat(on?shuffleArr(rest):rest.sort((a,b)=>(ord.get(a)??0)-(ord.get(b)??0)));
+ renderCurrent();}
 function cardJudge(v){
  if(!CR||CR.busy)return;CR.busy=true;
  const c=CR.queue[CR.i];
@@ -1196,7 +1287,7 @@ function cardJudge(v){
  todayCardLog().push({q:c.q,a:c.a,v,deck:CR.deckOf.get(c)||""});
  CR.log.push({q:c.q,v});
  if(v<2)CR.wrong.push(c);
- CR.i++;save("cards");
+ CR.i++;cardsSaveResume();save("cards");
  CR.timer=setTimeout(()=>{CR.timer=null;CR.busy=false;CR.shown=false;CR.hint=false;renderCurrent();},1300);}
 function cardUndo(){
  if(!CR||!CR.last)return;
@@ -1207,9 +1298,18 @@ function cardUndo(){
  if(CR.log.length)CR.log.pop();
  if(CR.wrong.length&&CR.wrong[CR.wrong.length-1]===c)CR.wrong.pop();
  CR.i=Math.max(0,CR.i-1);CR.last=null;CR.busy=false;CR.shown=false;CR.hint=false;
- save("cards");renderCurrent();toast("↩️ 取り消しました");}
+ cardsSaveResume();save("cards");renderCurrent();toast("↩️ 取り消しました");}
+/** まとめて(2デッキ以上)の終わり画面:デッキごとに「緑になった/あと◯枚で緑」 */
+function cardsSetsHtml(){
+ if(CR.idxs.length<2)return "";
+ const rows=CR.idxs.map(i=>{const d=D.cards.decks[i],cs=d.cards||[],ok=cs.filter(c=>c.gs>=1).length,left=cs.length-ok;
+  const newly=!left&&(CR.startOk.get(i)||0)<cs.length;
+  return {nm:deckShortName(d),left,newly};});
+ rows.sort((a,b)=>(a.left===0)-(b.left===0)||a.left-b.left); // あと少しのデッキを上に
+ return `<div class="cr-sets">${rows.map(r=>`<div><span>${esc(r.nm)}</span>${r.left?`<b class="${r.left<=2?"a":""}">あと${r.left}枚で緑</b>`:`<b class="g">🟢 緑${r.newly?"になった!":""}</b>`}</div>`).join("")}</div>`;}
 function cardsDrawEnd(){
  planCardsFinished(); // 日課から開いていれば、ここで暗記にチェックが付く
+ if(CR.full&&(D.cards.resume||{})[CR.rkey]){delete D.cards.resume[CR.rkey];save("cards");} // 1周おわったので、つづきは消す
  const g=CR.log.filter(r=>r.v===2).length,y=CR.log.filter(r=>r.v===1).length,r0=CR.log.filter(r=>r.v===0).length;
  const perfect=!CR.wrong.length;
  qs("#s-card").innerHTML=`
@@ -1218,6 +1318,7 @@ function cardsDrawEnd(){
    <h2>${esc(CR.name)}<br>${CR.queue.length}枚 1周おわり!</h2>
    <div class="score"><span>🟢 ${g}</span><span>🟡 ${y}</span><span>🔴 ${r0}</span></div>
    <p class="note">${perfect?"ぜんぶ 🟢 だったよ。すごい!":`あと <b>${CR.wrong.length}枚</b>。ここだけやれば1周ぶん覚えたことになるよ。`}</p>
+   ${cardsSetsHtml()}
    <div class="btnrow">
     ${CR.wrong.length?`<button class="btn" onclick="cardRetryWrong()">🔁 まちがえた${CR.wrong.length}枚をもう一度</button>
     <button class="btn sub" onclick="cardSortStart()">🔍 まちがえた${CR.wrong.length}枚を仕分ける<small style="display:block;font-weight:500;opacity:.75">(カードはやらずに、うっかり/まだ を分けるだけ)</small></button>`:""}
@@ -1265,7 +1366,9 @@ RENDER.card=function(){
  const explain=CR.mode==="explain";
  qs("#s-card").innerHTML=`
   <div class="cr-top"><div class="grow"><b>${esc(CR.name)}</b>　${CR.i+1} / ${CR.queue.length}枚目</div>
-   ${CR.last?`<button class="btn sub" style="min-height:36px;padding:4px 12px;font-size:13px" onclick="cardUndo()">↩️ 取り消す</button>`:""}</div>
+   ${CR.last?`<button class="btn sub" style="min-height:36px;padding:4px 12px;font-size:13px" onclick="cardUndo()">↩️ 取り消す</button>`:""}
+   <button class="btn sub" style="min-height:36px;padding:4px 12px;font-size:13px" onclick="cardsExit()">⏸ やめる${CR.full?"(つづきは次に)":""}</button></div>
+  ${CR.resumed&&CR.i===CR.resumed&&!CR.last?`<div class="cr-resume"><span class="grow">▶ <b>つづきから</b>。前に${CR.resumed}枚やったので、のこり${CR.queue.length-CR.i}枚です。</span><button class="btn sub" style="min-height:32px;padding:2px 10px;font-size:12.5px" onclick="cardsRestart()">↻ 最初からにする</button></div>`:""}
   <div class="cr-bar"><i style="width:${pct}%"></i></div>
   <div class="cr-opts"><div class="segs"><button class="${!explain?"on":""}" onclick="cardMode('solve')">✏️ ひとりで</button><button class="${explain?"on":""}" onclick="cardMode('explain')">🗣 お母さんと説明</button></div>
    <label><input type="checkbox" ${CR.shuffle?"checked":""} onchange="cardShuffle(this.checked)"> 🔀 ランダム</label>
@@ -1975,6 +2078,12 @@ const MANUAL=`## 全体
 - カードをタップすると答えが出る。🔴わからなかった/🟡答えを見てわかった/🟢自力で答えられた、を押すと記録され次のカードへ。🟢が付いたカードが「覚えた」。
 - 「↩️ 取り消す」で直前の判定を取り消せる。「お母さんと説明」にすると説明する用の言い方になる。「ランダム」で順番を混ぜる。
 - 1周終わると、まちがえたカードだけやり直す/まちがえたカードを仕分ける(うっかり/まだわかってない)を選べる。仕分けはカードをやらずに分けるだけで、仕分けが終わった画面からも「まちがえたカードをカードでもう一度」に進める。
+- 札の色:濃い緑(数字の前に✓)=そのデッキのカードがぜんぶ🟢。薄い緑=一度でもやったけれど、まだ全部は🟢でない(札の下の緑の棒が🟢の多さ)。点線=まだやっていない。右の「8/9」は🟢の枚数/全部の枚数。あと1枚で緑のデッキには「あと1」が付く。緑の決まり(全部のカードの最後の判定が🟢)は今までと同じ。
+- つづきから:1周の途中で「⏸ やめる」を押したり、アプリを閉じたりしても、どこまでやったかが残る。その札には「▶つづき」が付き、まとめて▶は「つづき▶(あと◯枚)」になる。タップすると、まだ出ていないカードから始まる(上に「最初からにする」ボタンもある)。1周おわると、つづきは消える。30日たったつづきも消える。まちがえた◯枚をもう一度・あと少しで緑は、つづきを残さない。
+- 単元名の下の「◯デッキ中 ◯デッキが緑」で、その単元の進みが分かる(デッキが2つ以上の単元だけ)。
+- 「🌱 あと少しで緑」:今の教科で、あと1〜2枚で緑になるデッキの「まだ🟢でないカード」だけをまとめて出す。全部🟢にすれば、そのデッキが緑になる。そういうデッキが無い時はボタンが出ない。
+- まとめて▶(2デッキ以上)の終わり画面には、デッキごとに「あと◯枚で緑」「🟢 緑になった!」の一覧が出る(あと少しのデッキが上)。
+- ランダムを途中で切り替えても、最初にはもどらない(のこりのカードだけ順番が変わる)。
 
 ## 暗記カードの取り込み(保護者モード→🃏暗記カードを取り込む)
 - Claudeが作った暗記カードのファイル(.json)を「📂 ファイルを選んで取り込む」で選ぶ。または、Claudeの返事をコピーして貼り「取り込む」。どちらか片方でよい。
