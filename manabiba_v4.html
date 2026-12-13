@@ -1571,7 +1571,6 @@ function netaReviewStart(){
  if(s.status==="done"||s.status==="none")return;
  s.status=s.status==="todo"?"doing":s.status;
  if(s.step===undefined)s.step=0;
- netaSaveSession();
 }
 function netaMemoRecommend(ms){
  const cards=(D.neta.cards||[]).filter(c=>c.status==="ok");
@@ -1593,7 +1592,7 @@ function netaChooseMemo(id){
 function netaChooseScene(sc){
  const s=netaSession();
  if(sc==="特になし"){
-  s.step=2;s.scene=["特になし"];netaSaveSession();return;
+  s.step=2;s.scene=["特になし"];s.specialPrompt=true;netaSaveSession();return;
  }
  if(s.scene.includes(sc))s.scene=s.scene.filter(x=>x!==sc);else s.scene.push(sc);
  netaSaveSession();
@@ -1806,11 +1805,6 @@ function netaAnswerAsk(pass){
 }
 function netaNoMemoOpener(kind){
  const s=netaSession();s.opener=kind;
- if(kind==="few"){
-  const counts={部活:0,委員会:0,"クラスや行事":0};D.neta.cards.filter(c=>c.status==="ok").forEach(c=>counts[c.scene]=(counts[c.scene]||0)+1);
-  const scene=Object.keys(counts).sort((a,b)=>counts[a]-counts[b])[0];
-  s.scene=[scene];s.step=3;netaSaveSession();return;
- }
  s.step=2;netaSaveSession();
 }
 function netaNothingMonth(){
@@ -1979,6 +1973,7 @@ const MANUAL=`## 全体
 
 ## 面接ネタ記録
 - 名前は「きょうのできごと」「今月のふりかえり」「香凜の面接ネタ帳」。きょうのできごとは毎日の今日のやることのいちばん最後に出る。何もなければ「なにもなし」を1回タップするだけで終わる。文字でもマイクでも一言を残せる。行にチェックを付けたあとも、同じ日にもう1つ足せる。
+- 「きょうのできごと」と「今月のふりかえり」の行ではタイマーを動かさない。右の「10秒」「5分」は目安だけで、行の□を直接押してもその場ではチェックせず、この行をタップして入力・ふりかえりの画面を開く。チェックが付くのは、きょうのできごとの「のこす」「なにもなし」と、ふりかえりの「OK・あとで・特になし」が終わったときだけ。
 - 今月のふりかえりは、毎月1日に②暗記のあとに出て、その月に済むか「特になし」で終えるまで翌日にも出続ける。月が変わると前の月は出さず、新しい月になる。
 - 話の切り出しは、前回以降のきょうのできごとのメモがあればその中から話がふくらみそうなものを提案する。メモが無ければ、前の月のカード→カードが少ない場面→季節の行事の順で1つだけ出す。「特になし」は、うれしい・くやしいことがあるか1回だけ聞いてから、ほんとうにないときだけ終える。
 - 深掘りは場面・気持ち・何がこまったか・何をしたか・結果・いま思うことを聞く。答えが10文字未満の時だけ、具体的にはどんなふうかを1回聞く。
@@ -2297,6 +2292,7 @@ function planTimerStart(iso,key,min){
 function planTimerStop(){planInit().timer=null;save("plan");planTimerRender();}
 function planTimerDone(){
  const t=planInit().timer;if(!t)return;
+ if(t.key==="neta-day"||t.key==="neta-month"){planInit().timer=null;save("plan");planTimerRender();return;}
  planMark(t.date,t.key,true);planInit().timer=null;save("plan");planTimerRender();renderCurrent();}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
 function planTimerRender(){
@@ -2325,7 +2321,7 @@ function planOpenCards(sub,key){
  cardsSub=pick;PLAN_FROM={key,got:false};goTab("cards",true);}
 function planRowGo(key){
  const iso=today(),info=planDayInfo(iso),r=info.rows.find(x=>x.key===key);if(!r)return;
- if(!planDone(iso)[key])planTimerStart(iso,key,r.min);
+ if(r.key!=="neta-day"&&r.key!=="neta-month"&&!planDone(iso)[key])planTimerStart(iso,key,r.min);
  if(r.act==="cards")planOpenCards(r.sub,key);
  else if(r.act==="neta-day")goTo("neta");
  else if(r.act==="neta-review")goTo("neta-review");
@@ -2336,6 +2332,12 @@ function planRowGo(key){
  renderCurrent();}
 function planToggle(key){
  const iso=today(),on=!planDone(iso)[key];
+ if(key==="neta-day"){
+  goTo("neta");return;
+ }
+ if(key==="neta-month"){
+  goTo("neta-review");return;
+ }
  planMark(iso,key,on);
  const t=D.plan.timer;if(on&&t&&t.date===iso&&t.key===key){D.plan.timer=null;save("plan");}
  planTimerRender();renderCurrent();}
