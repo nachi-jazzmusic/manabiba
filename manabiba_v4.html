@@ -2085,8 +2085,8 @@ const MANUAL=`## 全体
 - 週1回の「計算10分」(日曜)と月1回の「自宅テスト」のプリントは、Claudeが毎月作って、まなびばの中(tests フォルダ)に入れる。保護者がファイルを入れる作業は無い。
 - ホームの下の「🧪 自宅テスト・計算10分(過去分もここ)」と、保護者モードの同じ名前のボタンから開く。上に「今週・今月」の分、下に「これまで」の分と結果が出る。
 - 日課の「計算10分」の行をタップすると今週の1枚、自宅テストの日の①②の行をタップすると今月の自宅テストが開く。
-- プリントは画面で開いて、答えはノートに書いてよい(印刷は紙でやりたい時だけ)。答え(保護者用)は保護者モードの時だけ出る。
-- 丸つけしたら、計算10分は正解の数とかかった分、自宅テストは教科ごとの点・☆の数・空欄の数を入れて「記録する」。日課から開いた時は、その行に自動でチェックが付く。
+- プリントは画面で開いて、答えはノートに書いてよい(印刷は紙でやりたい時だけ)。答えは、テストの画面の下の「📕 答えを開く(丸つけ用)」と一覧の「答え」から、香凜さんの画面でも開ける(紙のドリルと同じく、答えを見て写さない約束)。計算10分は香凜さんが自分で丸つけ、自宅テストはおうちの人が丸つけ。
+- 丸つけしたら、計算10分は正解の数とかかった分、自宅テストは教科ごとの点・☆の数・空欄の数を入れて「記録する」。日課から開いた時、または保護者モードから今日の分を記録した時は、その行(計算10分/②丸つけ)に自動でチェックが付く。計算10分の「かかった分」は、日課のタイマーが動いていれば始めてからの分が自動で入る(直せる)。
 - 「📋 Claudeに送る結果をコピー」で、まだ送っていない結果を文字でコピーできる。Claudeのチャットに貼ると、次のテストに反映される。
 
 ## 日課表の設定(カレンダー)
@@ -2554,6 +2554,15 @@ function testsCurCalc(){
 function testsCurHome(){
  const a=testsList().hometest.slice().sort((x,y)=>x.month<y.month||(x.month===y.month&&x.no<y.no)?-1:1),mo=today().slice(0,7);
  const past=a.filter(x=>x.month<=mo);return past.length?past[past.length-1]:(a[0]||null);}
+/** 今日の日課で、このテストに当たる行のkey(無ければnull)。保護者モードから記録してもチェックを付けるため */
+function testsTodayKey(kind,id){
+ const cur=kind==="calc"?testsCurCalc():testsCurHome();if(!cur||cur.id!==id)return null;
+ const keys=planDayInfo(today()).rows.map(r=>r.key);
+ const k=kind==="calc"?"calc":"htmark";return keys.includes(k)?k:null;}
+/** 計算10分:今日のタイマーが動いていれば、始めてからの分(かかった分の初期値) */
+function testsTimerMin(t){
+ const tm=D.plan&&D.plan.timer;if(!tm||tm.date!==today()||tm.key!=="calc"||!t||testsTodayKey("calc",t.id)!=="calc")return"";
+ const m=Math.ceil((Date.now()-(tm.endsAt-tm.min*60000))/60000);return m>0?Math.min(m,60):"";}
 let TEST_SEL=null; // {kind,id,from} 開いているテスト(画面用・保存しない)。from=日課の行のkey
 function testsOpen(kind,id,from){TEST_SEL={kind,id,from:from||null};goTo("ttest");}
 function testsOpenFromRow(act,key){
@@ -2575,7 +2584,7 @@ function testsRow(kind,t,cur){
  return `<div class="trow ${cur?"cur":""}">
   <button class="tmain" onclick="testsOpen('${kind}','${esc(t.id)}')"><b>${esc(t.title)}</b><small>${esc(when)}${sum?" ・ <span class=\"tres\">"+esc(sum)+"</span>":" ・ まだ"}</small></button>
   <button class="btn sub tbtn" onclick="testsPdf('${esc(t.q)}')">${kind==="calc"?"プリント":"問題"}</button>
-  ${testsIsParent()&&t.a?`<button class="btn sub tbtn" onclick="testsPdf('${esc(t.a)}')">答え</button>`:""}</div>`;}
+  ${t.a?`<button class="btn sub tbtn" onclick="testsPdf('${esc(t.a)}')">答え</button>`:""}</div>`;}
 RENDER.tests=function(){
  const L=testsList(),cc=testsCurCalc(),ch=testsCurHome();
  if(!L.calc.length&&!L.hometest.length){
@@ -2586,7 +2595,7 @@ RENDER.tests=function(){
  qs("#s-tests").innerHTML=`
   <div class="card"><h2>今週・今月</h2>
    ${cc?testsRow("calc",cc,true):""}${ch?testsRow("hometest",ch,true):""}
-   <p class="note" style="margin-top:6px">プリントは画面で開いて、答えはノートに書いてOK。紙でやりたい時だけ印刷します。${testsIsParent()?"":"答えは、おうちの人が持っています。"}</p></div>
+   <p class="note" style="margin-top:6px">プリントは画面で開いて、答えはノートに書いてOK。紙でやりたい時だけ印刷します。</p></div>
   <div class="card"><h2>これまで</h2>
    ${pastH.length?`<div class="tgroup">自宅テスト</div>${pastH.map(t=>testsRow("hometest",t,false)).join("")}`:""}
    ${pastC.length?`<div class="tgroup">計算10分</div>${pastC.map(t=>testsRow("calc",t,false)).join("")}`:""}
@@ -2596,17 +2605,20 @@ RENDER.tests=function(){
 RENDER.ttest=function(){
  const S=TEST_SEL,t=S&&testsFind(S.kind,S.id);
  if(!t){qs("#s-ttest").innerHTML=`<div class="card"><p class="note">プリントが見つかりません。</p></div>`;return;}
- const r=testsRec(S.kind,t.id)||{},P=testsIsParent(),num=(id,v,max)=>`<input type="number" inputmode="numeric" min="0" ${max?`max="${max}"`:""} id="${id}" value="${v??""}" class="tnum">`;
+ const r=testsRec(S.kind,t.id)||{},num=(id,v,max)=>`<input type="number" inputmode="numeric" min="0" ${max?`max="${max}"`:""} id="${id}" value="${v??""}" class="tnum">`;
  let h=`<div class="card"><h2>${esc(t.title)}</h2>
   <div class="btnrow"><button class="btn" onclick="testsPdf('${esc(t.q)}')">📄 ${S.kind==="calc"?"プリントを開く":"問題を開く"}</button>
-  ${P&&t.a?`<button class="btn sub" onclick="testsPdf('${esc(t.a)}')">答え(保護者用)</button>`:""}</div>
+</div>
   <p class="note" style="margin-top:6px">${S.kind==="calc"?"時間をはかって10分。途中式を書いてから答える。終わったら、残りの時間で見直し。":"教科ごとにタイマーをセット。決まり4つ(最初の1分で全部見る/迷ったら印をつけて次へ/最後の5分で空欄をうめる/大問ごとに終わった時刻をメモ)。"}答えはノートに書いてOK。</p></div>`;
  if(S.kind==="calc"){
-  h+=`<div class="card"><h2>丸つけしたら</h2>
-   <div class="tform"><label>正解 ${num("t_ok",r.ok,t.n)} / ${t.n||"?"}問</label><label>かかった ${num("t_min",r.min,60)} 分</label>
+  const tm=testsTimerMin(t);
+  h+=`<div class="card"><h2>丸つけ</h2>
+   ${t.a?`<div class="btnrow" style="margin-bottom:8px"><button class="btn sub" onclick="testsPdf('${esc(t.a)}')">📕 答えを開く(丸つけ用)</button></div>`:""}
+   <div class="tform"><label>正解 ${num("t_ok",r.ok,t.n)} / ${t.n||"?"}問</label><label>かかった ${num("t_min",r.min!==undefined&&r.min!==""?r.min:tm,60)} 分</label>
    <label class="wide">×だった問題(あれば) <input id="t_wrong" value="${esc(r.wrong||"")}" placeholder="例:(6)"></label></div>`;}
  else{
-  h+=`<div class="card"><h2>丸つけの結果(おうちの人)</h2>
+  h+=`<div class="card"><h2>丸つけ(おうちの人)</h2>
+   ${t.a?`<div class="btnrow" style="margin-bottom:8px"><button class="btn sub" onclick="testsPdf('${esc(t.a)}')">📕 答えを開く(丸つけ用)</button></div>`:""}
    <div class="tform">${(t.subs||[]).map(([s,m],i)=>`<label>${esc(s)} ${num("t_s"+i,r.sc&&r.sc[s],m)} / ${m}点</label>`).join("")}
    <label>☆の数 ${num("t_star",r.star)}</label><label>空欄の数 ${num("t_blank",r.blank)}</label>
    <label class="wide">メモ(時間切れの教科など) <input id="t_memo" value="${esc(r.memo||"")}"></label></div>`;}
@@ -2621,11 +2633,13 @@ function testsSave(){
  else{const sc={};(t.subs||[]).forEach(([s],i)=>{sc[s]=n("t_s"+i);});rec={sc,star:n("t_star"),blank:n("t_blank"),memo:v("t_memo")};}
  rec.at=new Date().toISOString();rec.sent=false;
  D.tests[S.kind][t.id]=rec;save("tests");
- if(S.from){ // 日課の行から開いた時は、その行にチェック
-  const iso=today();planMark(iso,S.from,true);
-  const tm=D.plan.timer;if(tm&&tm.date===iso&&tm.key===S.from){D.plan.timer=null;save("plan");planTimerRender();}
-  toast("✅ 記録して、日課にチェックを付けました");TEST_SEL=null;goTab("home");return;}
- toast("記録しました");renderCurrent();}
+ // 日課の行から開いた時、または今日の分の時は、その行にチェック。自宅テストは結果を入れる=②丸つけが済んだ、なので②に付ける(①は本人がタイマーの✓で付ける)
+ const key=S.kind==="hometest"?(testsTodayKey(S.kind,t.id)||(S.from==="htmark"?S.from:null)):(S.from||testsTodayKey(S.kind,t.id));
+ if(key){
+  const iso=today();planMark(iso,key,true);
+  const tm=D.plan.timer;if(tm&&tm.date===iso&&tm.key===key){D.plan.timer=null;save("plan");planTimerRender();}}
+ if(S.from){toast("✅ 記録して、日課にチェックを付けました");TEST_SEL=null;goTab("home");return;}
+ toast(key?"✅ 記録して、今日の日課にチェックを付けました":"記録しました");renderCurrent();}
 /** Claudeに送る結果:まだ送っていない分(無ければ全部)を文字にしてコピーし、送った印を付ける */
 function testsCopy(){
  const L=testsList(),lines=[],marks=[];
