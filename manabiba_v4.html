@@ -1445,6 +1445,8 @@ function netaEnsure(){
 function netaMonth(){return today().slice(0,7);}
 function netaMonthlyShouldShow(iso){
  netaEnsure();
+ const d=new Date(iso+"T00:00:00"),day=d.getDate();
+ if(day<25)return false;
  const m=iso.slice(0,7),s=D.neta.sessions[m];
  return !!(!s || (s.status!="done"&&s.status!="none"));
 }
@@ -1456,7 +1458,18 @@ function netaSession(){
  return D.neta.sessions[m];
 }
 async function netaSave(){netaEnsure();await save("neta");renderCurrent();}
-function netaMemoMonth(month=netaMonth()){netaEnsure();return D.neta.memos.filter(x=>x.d&&x.d.slice(0,7)===(month||netaMonth()));}
+function netaMemoMonth(month=netaMonth()){
+ netaEnsure();
+ const m=month||netaMonth();
+ const sessions=Object.entries(D.neta.sessions||{}).filter(([mm,s])=>mm<m&&(s.status==="done"||s.status==="none")&&s.doneAt).sort((a,b)=>String(b[1].doneAt).localeCompare(String(a[1].doneAt)));
+ let start=m+"-01";
+ if(sessions.length){
+  const v=String(sessions[0][1].doneAt||"");
+  if(/^\d{4}-\d{2}-\d{2}/.test(v))start=v.slice(0,10);
+ }
+ const end=today().slice(0,7)===m?today():m+"-31";
+ return D.neta.memos.filter(x=>x.d&&x.d>=start&&x.d<=end);
+}
 function netaUsedMemosInSession(){netaEnsure();const s=netaSession();return s.memoId?[s.memoId]:[];}
 function netaInferScene(text){
  const t=text||"";
@@ -1571,6 +1584,7 @@ function netaReviewStart(){
  if(s.status==="done"||s.status==="none")return;
  s.status=s.status==="todo"?"doing":s.status;
  if(s.step===undefined)s.step=0;
+ save("neta");
 }
 function netaMemoRecommend(ms){
  const cards=(D.neta.cards||[]).filter(c=>c.status==="ok");
@@ -1767,7 +1781,17 @@ RENDER["neta-review"]=function(){
   const ms=netaMemoMonth(netaMonth());
   h+=`<div class="card"><p class="neta-q">${ms.length?"この前こんなことをメモしてたね。どれにする？":"最近、どんな話を振り返る？"}</p>`;
   if(ms.length){const rec=netaMemoRecommend(ms);ms.forEach(m=>h+=`<button class="neta-memo btn sub" onclick="netaChooseMemo('${m.id}')">${m.id===rec.id?"🐾 ":""}${esc(m.d)} ${esc(m.text)}</button>`);}
-  if(!ms.length){const prev=D.neta.cards.filter(c=>c.status==="ok").sort((a,b)=>String(b.okAt||"").localeCompare(String(a.okAt||"")))[0];const counts={部活:0,委員会:0,"クラスや行事":0};D.neta.cards.filter(c=>c.status==="ok").forEach(c=>{if(counts[c.scene]!=null)counts[c.scene]++;});const few=Object.keys(counts).sort((a,b)=>counts[a]-counts[b])[0];const month=Number(netaMonth().slice(5,7));const opener=prev?"前の月のカードにつながる話："+(prev.title||""):counts[few]<1?("最近、"+few+"ではどう？"):(NETA_SEASON()[month]?"今月は"+NETA_SEASON()[month]+"があったかな？":"最近、ほかに何かあった？");h+=`<p class="neta-q">${esc(opener)}</p>`;}
+  if(!ms.length){
+   const prev=D.neta.cards.filter(c=>c.status==="ok").sort((a,b)=>String(b.okAt||"").localeCompare(String(a.okAt||"")))[0];
+   const okCards=D.neta.cards.filter(c=>c.status==="ok");
+   const counts={部活:0,委員会:0,"クラスや行事":0};D.neta.cards.filter(c=>c.status==="ok").forEach(c=>{if(counts[c.scene]!=null)counts[c.scene]++;});
+   const few=Object.keys(counts).sort((a,b)=>counts[a]-counts[b])[0];
+   const month=Number(netaMonth().slice(5,7));
+   const opener=prev?`先月の「${prev.title||prev.scene||"カード"}」の話、そのあと何か変わった？`
+    :(okCards.length?`最近、${few==="クラスや行事"?"クラスや行事":few}ではどう？`
+    :(NETA_SEASON()[month]?`${month}月は${NETA_SEASON()[month]}があったかな？`:"最近、ほかに何かあった？"));
+   h+=`<p class="neta-q">${esc(opener)}</p>`;
+  }
   h+=`<div class="neta-options"><button class="btn sub" onclick="netaNoMemoOpener('few')">ほかの話にする</button><button class="btn sub" onclick="netaNothingMonth()">今月は特になし</button></div></div>`;
  }
  else if(s.step===2){
@@ -1809,7 +1833,7 @@ function netaNoMemoOpener(kind){
 }
 function netaNothingMonth(){
  const s=netaSession();
- if(!s.specialPrompt){s.specialPrompt=true;netaSaveSession();return;}
+ if(!s.specialPrompt){s.specialPrompt=true;s.step=2;netaSaveSession();return;}
  D.neta.sessions[netaMonth()].status="none";save("neta");planMark(today(),"neta-month",true);toast("特になしで終わりました");goBack();
 }
 function netaNothingConfirm(){
@@ -1974,7 +1998,7 @@ const MANUAL=`## 全体
 ## 面接ネタ記録
 - 名前は「きょうのできごと」「今月のふりかえり」「香凜の面接ネタ帳」。きょうのできごとは毎日の今日のやることのいちばん最後に出る。何もなければ「なにもなし」を1回タップするだけで終わる。文字でもマイクでも一言を残せる。行にチェックを付けたあとも、同じ日にもう1つ足せる。
 - 「きょうのできごと」と「今月のふりかえり」の行ではタイマーを動かさない。右の「10秒」「5分」は目安だけで、行の□を直接押してもその場ではチェックせず、この行をタップして入力・ふりかえりの画面を開く。チェックが付くのは、きょうのできごとの「のこす」「なにもなし」と、ふりかえりの「OK・あとで・特になし」が終わったときだけ。
-- 今月のふりかえりは、毎月1日に②暗記のあとに出て、その月に済むか「特になし」で終えるまで翌日にも出続ける。月が変わると前の月は出さず、新しい月になる。
+- 今月のふりかえりは、毎月25日から月末まで②暗記のあとに出て、その月に済むか「特になし」で終えるまで毎日出続ける。1日〜24日には出さず、月末までに済まなければその月の分は終わり、翌月25日から翌月の分が出る。
 - 話の切り出しは、前回以降のきょうのできごとのメモがあればその中から話がふくらみそうなものを提案する。メモが無ければ、前の月のカード→カードが少ない場面→季節の行事の順で1つだけ出す。「特になし」は、うれしい・くやしいことがあるか1回だけ聞いてから、ほんとうにないときだけ終える。
 - 深掘りは場面・気持ち・何がこまったか・何をしたか・結果・いま思うことを聞く。答えが10文字未満の時だけ、具体的にはどんなふうかを1回聞く。
 - 気づきでは、アプリの記録から事態の期間・回数、前との違い、まわりへの影響などを事実として見せる。ポメは評価したり「すごいね」と言ったりせず、香凜さんの答えだけを聞く。
