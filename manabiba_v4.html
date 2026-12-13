@@ -448,6 +448,31 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
 .warnl{font-size:13px;margin:6px 0 0 18px}
 .dtab{display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px 10px;font-size:14px;text-align:right}
 .dtab>*:nth-child(4n+1){text-align:left}
+.neta-entry{margin:8px 0 14px}
+.neta-sheet textarea{min-height:110px;font-size:16px}
+.neta-progress{text-align:center;letter-spacing:3px;color:var(--mint);font-size:18px;margin:4px 0 10px}
+.neta-q{font-size:18px;line-height:1.6;text-align:center;margin:8px 0 14px}
+.neta-options{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.neta-options button{min-height:44px;padding:8px 14px}
+.neta-memo{width:100%;text-align:left!important;justify-content:flex-start}
+.neta-hint{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.neta-hint button{font-size:13px;min-height:36px;padding:4px 10px}
+.neta-card{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:#fff}
+.neta-card.draft{border-style:dashed;background:#fafafa}
+.neta-card h2{margin:0 0 8px}
+.neta-card .nfield{display:grid;grid-template-columns:120px 1fr;gap:8px;margin:7px 0;font-size:14px}
+.neta-card .nfield b{color:var(--ink-soft)}
+.neta-scene{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.neta-stars{text-align:center;font-size:20px;color:#e5a800;letter-spacing:3px;margin:6px 0}
+.neta-num-warn{background:#fff3a6;border-radius:6px;padding:1px 3px}
+.neta-link{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.neta-link.done{border-color:var(--mint);background:var(--mint-soft)}
+.neta-facts{background:#f4f8f7;border-left:4px solid var(--mint);padding:10px;border-radius:8px;margin:8px 0}
+.neta-deep summary{cursor:pointer;min-height:44px}
+@media(max-width:600px){
+ .neta-card .nfield{grid-template-columns:1fr}
+ .neta-options{display:grid;grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -480,6 +505,10 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
   <section class="screen" id="s-drep"></section>
   <section class="screen" id="s-dpaper"></section>
   <section class="screen" id="s-exam"></section>
+  <section class="screen" id="s-neta"></section>
+  <section class="screen" id="s-neta-review"></section>
+  <section class="screen" id="s-neta-cards"></section>
+  <section class="screen" id="s-neta-parent"></section>
 </main>
 
 <nav class="tabbar" id="tabbar">
@@ -588,12 +617,24 @@ const KV_DEFAULTS=()=>({
  settings:{apiKey:"",model:"claude-sonnet-5"},
  drill:{books:{},log:{},skip:{},reports:[],alt:{}}, // ワークドリル(問題の形・○×の記録。写真は pages ストア)
  plan:{anchor:"",days:{},tests:[],phase:[5,5,3],done:{},timer:null}, // 日課表(日の種類・テスト日・チェック・タイマー)
+ neta:{memos:[],days:{},sessions:{},cards:[],asks:[],season:{
+  1:"新年・書き初め",2:"定期テスト",3:"学年のまとめ・後輩",4:"新しいクラス・委員決め",
+  5:"体育祭・部活の新チーム",6:"定期テスト",7:"夏の大会・夏休み",8:"夏休み・練習",
+  9:"文化祭・新人戦",10:"合唱・校外学習",11:"定期テスト・新人戦",12:"冬休み・大掃除"}},
  meta:{}                               // 引き継ぎの記録など
 });
 let D=KV_DEFAULTS();
 async function loadAll(){
  const all=await dbAll("kv"),def=KV_DEFAULTS();
- for(const k of Object.keys(def))D[k]=(k in all)?all[k]:def[k];}
+ for(const k of Object.keys(def))D[k]=(k in all)?all[k]:def[k];
+ // 古いバックアップにも新しいデータにも壊れないよう、netaだけは読み込み時に形を補う
+ D.neta=D.neta&&typeof D.neta==="object"?D.neta:def.neta;
+ D.neta.memos=Array.isArray(D.neta.memos)?D.neta.memos:[];
+ D.neta.days=D.neta.days&&typeof D.neta.days==="object"?D.neta.days:{};
+ D.neta.sessions=D.neta.sessions&&typeof D.neta.sessions==="object"?D.neta.sessions:{};
+ D.neta.cards=Array.isArray(D.neta.cards)?D.neta.cards:[];
+ D.neta.asks=Array.isArray(D.neta.asks)?D.neta.asks:[];
+ D.neta.season={...def.neta.season,...(D.neta.season||{})};}
 async function save(key){
  try{await dbPut("kv",key,D[key]);}
  catch(e){toast("保存できませんでした:"+e.message);}}
@@ -715,7 +756,8 @@ function importBackupFile(inp){
 
 /* ---------- 画面の切り替え ----------
  * 下の5つのボタンで切り替える。戻るボタンは左上で、来た順に1つずつ戻る。 */
-const TITLES={home:"今日の日課",cards:"暗記カード",drill:"学校ドリル",links:"リンク集",pome:"ポメに聞く",parent:"🔑 保護者モード",ppome:"🐕 親ポメ"};
+const TITLES={home:"今日の日課",cards:"暗記カード",drill:"学校ドリル",links:"リンク集",pome:"ポメに聞く",parent:"🔑 保護者モード",ppome:"🐕 親ポメ",
+ neta:"きょうのできごと",netaReview:"今月のふりかえり",netaCards:"香凜の面接ネタ帳",netaParent:"🗣 面接ネタ"};
 let nav=["home"];
 function show(){
  stopChatVoice(); // 画面を移ったら音声の会話モードは終わる
@@ -735,6 +777,7 @@ function toggleParent(){
  document.body.classList.add("parent");nav=["parent"];show();}
 const PINTRO={
  week:["v","👀 見るだけ","<b>今日、香凜さんが日課をどこまでやったか</b>と、ドリルの×を確認する画面です。いつ:毎晩、寝る前に。"],
+ netaParent:["v","👀 見るだけ","香凜さんの<b>面接ネタ帳を見る・書き出す</b>画面です。中3で面接練習・自己評価資料に使います。いつ:記録を確認したい時。"],
  cal:["s","⚙️ 設定する","<b>夜練・試合・テストの日を決める</b>画面です。直すと香凜さんのホームの日課が自動で変わります。上のボタンで種類を選んでから、日をタップします。"],
  dimp:["i","📥 取り込む","<b>学校ワークを入れる</b>画面です。写真→Claude→できたファイルを選ぶ、の順です。いつ:新しいワークを入れる時(1冊に1回)。"],
  drep:["v","👀 見るだけ","香凜さんが<b>「この問題おかしい」を押した問題</b>の一覧です。いつ:件数が出ている時だけ。"],
@@ -803,6 +846,7 @@ const RENDER={
     ${T("goTo('week')","","今日と今週",V,"今日、香凜さんが日課をどこまでやったかと、ドリルの×を見ます。","毎晩、寝る前に1分")}
     ${T("goTo('dpaper')","📝","紙の×を入れる",S,"紙のワークで×だった問題を印にします。次の日の「×の解き直し」に出ます。","紙のワークの丸つけが終わった後")}
     ${T("goTo('drep')","","問題の報告",V,`香凜さんが「この問題おかしい」を押した問題の一覧です(いま${nrep}件)。`,"件数が出ている時だけ")}
+    ${T("goTo('netaParent')","","面接ネタ",V,"香凜さんの面接ネタ帳と、きょうのできごとの記録を見ます。文字でコピー・ファイル保存もできます。","記録を確認したい時")}
    </div>
 
    <div class="pgroup">📅 予定を決める・変える</div>
@@ -1387,7 +1431,110 @@ RENDER.lman=function(){
     <button class="btn sub" style="min-height:36px;padding:2px 10px" onclick="moveLink(${i},1)" ${i===D.links.length-1?"disabled":""}>▼</button>
     <button class="btn danger" style="min-height:36px;padding:2px 10px" onclick="deleteLink(${i})">✕</button></div>`).join("")}</div>`;};
 
-/* ---------- ポメ・親ポメ(会話) ---------- */
+/* ---------- 面接ネタ記録 ---------- */
+const NETA_SEASON=()=>D.neta.season||{};
+function netaEnsure(){
+ if(!D.neta||typeof D.neta!="object")D.neta={memos:[],days:{},sessions:{},cards:[],asks:[],season:{}};
+ D.neta.memos=Array.isArray(D.neta.memos)?D.neta.memos:[];
+ D.neta.days=D.neta.days&&typeof D.neta.days=="object"?D.neta.days:{};
+ D.neta.sessions=D.neta.sessions&&typeof D.neta.sessions=="object"?D.neta.sessions:{};
+ D.neta.cards=Array.isArray(D.neta.cards)?D.neta.cards:[];
+ D.neta.asks=Array.isArray(D.neta.asks)?D.neta.asks:[];
+ D.neta.season=D.neta.season&&typeof D.neta.season=="object"?D.neta.season:{};
+}
+function netaMonth(){return today().slice(0,7);}
+function netaMonthlyShouldShow(iso){
+ netaEnsure();
+ const m=iso.slice(0,7),s=D.neta.sessions[m];
+ return !!(!s || (s.status!="done"&&s.status!="none"));
+}
+function netaSession(){
+ netaEnsure();
+ const m=netaMonth();
+ if(!D.neta.sessions[m])D.neta.sessions[m]={status:"todo",step:0,memoId:null,scene:[],sceneOther:"",feel:[],feelText:"",
+  answers:{situation:"",action:"",result:"",learn:""},followups:{},askAnswers:[],opener:"",insight:{view:"",fact:"",insight1:"",insight2:""},cardId:null,startedAt:new Date().toISOString(),doneAt:null};
+ return D.neta.sessions[m];
+}
+async function netaSave(){netaEnsure();await save("neta");renderCurrent();}
+function netaMemoMonth(month=netaMonth()){netaEnsure();return D.neta.memos.filter(x=>x.d&&x.d.slice(0,7)===(month||netaMonth()));}
+function netaUsedMemosInSession(){netaEnsure();const s=netaSession();return s.memoId?[s.memoId]:[];}
+function netaInferScene(text){
+ const t=text||"";
+ if(/部活|練習試合|大会|サーブ|バレー|部員/.test(t))return "部活";
+ if(/委員|委員会/.test(t))return "委員会";
+ if(/クラス|学級|行事|文化祭|体育祭|合唱|掃除/.test(t))return "クラスや行事";
+ if(/授業|テスト|勉強|宿題|問題/.test(t))return "授業・テスト勉強";
+ if(/友だち|友達|仲間|グループ/.test(t))return "友だち";
+ if(/家|習い事|塾|家族/.test(t))return "家・習い事";
+ return "";
+}
+function netaNone(){
+ netaEnsure();D.neta.days[today()]="none";netaSave();
+ planMark(today(),"neta-day",true);toast("なにもなし");
+ renderCurrent();
+}
+RENDER.neta=function(){
+ netaEnsure();
+ const d=today(),s=D.neta.days[d]||"",memos=D.neta.memos.filter(x=>x.d===d);
+ qs("#s-neta").innerHTML=`<div class="card neta-sheet">
+  <h2>きょうのできごと</h2><p class="note">うれしかった・くやしかった・こまったこと、なにかあったら一言でOK</p>
+  <textarea id="netaMemoText" placeholder="例:サーブが3回続けて入った" ${s==="none"?"":""}></textarea>
+  <div class="btnrow"><button class="btn sub" onclick="chatVoiceInput('netaMemoText','netaMemoVoice',this)">🎤</button><span class="note" id="netaMemoVoice"></span></div>
+  <div class="btnrow"><button class="btn" id="netaSaveMemo" disabled onclick="netaSaveMemo()">のこす</button><button class="btn sub" onclick="netaNone()">なにもなし</button></div>
+  ${memos.length?`<p class="note">この日には ${memos.length}件の一言があります。</p>`:""}
+ </div>`;
+ const ta=qs("#netaMemoText");ta.addEventListener("input",()=>{qs("#netaSaveMemo").disabled=!ta.value.trim();});
+};
+async function netaSaveMemo(){
+ netaEnsure();const ta=qs("#netaMemoText"),text=ta&&ta.value.trim();if(!text)return;
+ D.neta.memos.push({id:"nm"+Date.now().toString(36),d:today(),text,via:"text",used:null});
+ D.neta.days[today()]="memo";await save("neta");planMark(today(),"neta-day",true);
+ toast("のこしたよ。今月のふりかえりでポメが聞くね");goBack();
+}
+async function netaNoneFromSheet(){await netaNone();if(nav[nav.length-1]=="neta")goBack();}
+
+/* ---------- 今月のふりかえり ---------- */
+const NETA_SYS=`あなたは「ポメ」。中学1年生・香凜(かりん)さんが話したことを、高校入試の面接で使う「ネタカード」に整理する。
+
+# あなたの仕事は「整理」だけ
+材料は、渡された香凜さんの言葉と、アプリが計算した事実(facts)だけ。材料にない事実・数字・人・気持ち・結果を足さない。飾りの言葉も足さない。
+できるのは、順番を並べ直すこと、です・ます調と主語「私は」にそろえること、話し言葉を取ること、言い間違いや音声入力の聞きまちがいと分かるものを直すことだけ。
+材料が足りない項目は空("")にする。ask に香凜さんへの質問を1つ作る。1枚につき最大2つ。
+
+# 各項目
+when:いつ・どこで / issue:課題・こまったこと / action:自分がしたこと・工夫 / result:そのあとどうなったか / learn:学んだこと / future:今後どうしたいか
+objective:香凜さんがsteps8で答えている内容とfactsを合わせた1〜2文。答えがなければ空。factsだけは書かない。
+talk30:「私は〜」で始め、課題→行動→結果→客観的に見ると→学び→今後。空は飛ばす。180字以内。
+deep:面接官が聞きそうな質問3つ。香凜さんの言葉から作れなければaを空にする。
+useFor:頑張ったこと/困難の乗り越え方/自己PR/協力したこと/失敗から学んだこと
+title:15字以内。scene:部活/委員会/クラスや行事/授業・テスト勉強/友だち/家・習い事/その他。
+
+# 出力
+前後の文章なしでJSONだけ返す。
+{"title":"","scene":"","when":"","issue":"","action":"","result":"","objective":"","learn":"","future":"","talk30":"","deep":[{"q":"","a":""},{"q":"","a":""},{"q":"","a":""}],"useFor":[],"ask":[""]}`;
+
+function netaOpenFact(){
+ const s=netaSession(),view=s.insight.view||"";
+ return s.insight.fact?`<div class="neta-facts"><b>アプリの記録だと…</b><br>${esc(s.insight.fact)}</div>`:"";
+}
+function netaFacts(){
+ netaEnsure();const s=netaSession(),month=netaMonth(),memos=netaMemoMonth(month);
+ if(s.memoId){const m=D.neta.memos.find(x=>x.id===s.memoId);if(m){
+  const tests=[...new Set([...(planInit().tests||[]).map(x=>x.date||x),...(D.plan.exam&&D.plan.exam.dates?D.plan.exam.dates:[])])].filter(d=>d>m.d&&daysBetween(m.d,d)<=60).sort()[0];
+  if(tests){const n=daysBetween(m.d,tests),txt=n>=7?`約${Math.round(n/7)}週間前`:`${n}日前`;return{view:"period",fact:`この話をメモしたのは${m.d.slice(5).replace("-","/")}。テストは${tests.slice(5).replace("-","/")}で、テストの${txt}だね。`};}
+ }}
+ const scene=(s.scene||[])[0];
+ if(scene){
+  const same=D.neta.memos.filter(m=>netaInferScene(m.text)===(scene==="委員会"?"委員会":scene));
+  if(same.length>=2)return{view:"period",fact:`${scene}の話は、${same[0].d.slice(5).replace("-","/")}から${same.length}回メモしているよ。`};
+ }
+ if(scene==="授業・テスト勉強"){
+  let n=0;Object.keys(planInit().done||{}).filter(d=>d.slice(0,7)==month).forEach(d=>{const c=Object.keys(planInit().done[d]).length;if(c&&planCount(planDayInfo(d)).all===Object.keys(planInit().done[d]).length)n++;});
+  if(n>0)return{view:"period",fact:`今月、日課を全部終えた日は${n}日あったよ。`};}
+ const old=D.neta.cards.filter(c=>c.status=="ok"&&(c.scene||"").includes(scene||"")).sort((a,b)=>(b.okAt||"").localeCompare(a.okAt||"")).find(()=>true);
+ if(old)return{view:"change",fact:`前のカードでは「${(old.issue||old.action||old.learn||"").slice(0,25)}」と言っていたね。`};
+ if(scene==="部活"||scene==="委員会"||scene==="クラスや行事")return{view:"people",fact:""};
+ return{view:"",fact:""};}
 /** ポメに渡している「今の状況」。保護者画面の「ポメの設定」にも同じものをそのまま見せる。
  * ワークドリル・日課表を組み込んだら、ここに足す(足したら説明書(MANUAL)も直す)。 */
 function ctxSummary(){
@@ -1412,6 +1559,309 @@ function ctxPlanDrill(){
   }).join(" / "),st.rules.length?"ルール:"+st.rules.join("・"):""].filter(Boolean).join("。");
   const lf=examSubsLeft(e);s+="\nまだ終わっていない提出物:"+(lf.length?lf.map(x=>examLabel(x)+" "+x.name+"(締切 "+(examDue(e,x)||"不明")+")").join(" / "):"なし");}}catch(e){}
  return s;}
+function netaSaveSession(){
+ netaEnsure();save("neta");renderCurrent();
+}
+function netaBack(){
+ const s=netaSession();if(s.step>0)s.step=Math.max(0,s.step-1);
+ netaSaveSession();
+}
+function netaReviewStart(){
+ const s=netaSession();
+ if(s.status==="done"||s.status==="none")return;
+ s.status=s.status==="todo"?"doing":s.status;
+ if(s.step===undefined)s.step=0;
+ netaSaveSession();
+}
+function netaMemoRecommend(ms){
+ const cards=(D.neta.cards||[]).filter(c=>c.status==="ok");
+ const counts={部活:0,委員会:0,"クラスや行事":0};
+ cards.forEach(c=>{if(counts[c.scene]!=null)counts[c.scene]++;});
+ const max=Math.max(0,...Object.values(counts));
+ const sceneDef=Object.keys(counts).find(k=>counts[k]<max);
+ return ms.map((m,i)=>({m,i,rank:
+  (netaInferScene(m.text)===(sceneDef||"")?3:0)+
+  (/うれしい|くやしい|こまった|がんばった|びっくり/.test(m.text)?2:0)+
+  Math.min(2,m.text.length/25)})).sort((a,b)=>b.rank-a.rank)[0].m;
+}
+function netaChooseMemo(id){
+ const s=netaSession(),m=D.neta.memos.find(x=>x.id===id);if(!m)return;
+ s.memoId=id;s.opener="memo";const scene=netaInferScene(m.text);
+ if(scene){s.scene=[scene];s.step=3;}else s.step=2;
+ netaSaveSession();
+}
+function netaChooseScene(sc){
+ const s=netaSession();
+ if(sc==="特になし"){
+  s.step=2;s.scene=["特になし"];netaSaveSession();return;
+ }
+ if(s.scene.includes(sc))s.scene=s.scene.filter(x=>x!==sc);else s.scene.push(sc);
+ netaSaveSession();
+}
+function netaSceneNext(){
+ const s=netaSession(),ta=qs("#netaSceneOther");if(ta&&ta.value.trim()){s.scene.push("その他");s.sceneOther=ta.value.trim();}
+ s.step=3;netaSaveSession();
+}
+function netaFeelToggle(f){
+ const s=netaSession();if(s.feel.includes(f))s.feel=s.feel.filter(x=>x!==f);else s.feel.push(f);netaSaveSession();
+}
+function netaAnswerField(stepKey,value){
+ const s=netaSession();
+ s.answers[stepKey]=value.trim();
+ if(stepKey==="situation")s.followups.situationDone=false;
+ s.step++;
+ netaSaveSession();
+}
+function netaFreeAnswer(stepKey){
+ const el=qs("#netaFree_"+stepKey);netaAnswerField(stepKey,el?el.value:"");
+}
+function netaPass(stepKey){
+ netaAnswerField(stepKey,"わからない／パス");
+}
+function netaFollowHint(stepKey,txt){
+ const el=qs("#netaFree_"+stepKey);if(!el)return;el.value=el.value?(el.value+" "+txt):txt;el.focus();
+}
+function netaFinishMonth(status){
+ netaEnsure();const s=netaSession();s.status=status;s.doneAt=new Date().toISOString();
+ if(status==="done"||status==="none")planMark(today(), "neta-month",true);
+ save("neta");toast(status==="none"?"特になしで終わりました🐾":"ネタ帳に入れました🐾");goBack();
+}
+function netaFactsNow(){
+ const f=netaFacts();const s=netaSession();s.insight.view=f.view;s.insight.fact=f.fact;netaSaveSession();
+}
+function netaInsightAnswer(n){
+ const el=qs("#netaInsight"+n);const s=netaSession();if(n===1)s.insight.insight1=el.value.trim();else s.insight.insight2=el.value.trim();
+ netaSaveSession();
+}
+function netaPlainCard(){
+ const s=netaSession(),month=netaMonth();
+ const scene=s.scene.includes("特になし")?"その他":(s.scene[0]||"その他");
+ const memo=s.memoId?(D.neta.memos.find(m=>m.id===s.memoId)||{}):null;
+ return {title:scene+"："+((s.answers.situation||memo&&memo.text||"").slice(0,15)),scene,when:month+" "+scene,
+  issue:s.answers.situation||"",action:s.answers.action||"",result:s.answers.result||"",objective:s.insight.insight1?(s.insight.fact+(s.insight.fact?" ":"")+s.insight.insight1):"",
+  objFact:s.insight.fact||"",learn:s.answers.learn||"",future:"",talk30:"",deep:[
+  {q:"なぜそうしたのですか",a:""},{q:"一番大変だったことは",a:""},{q:"高校ではどう生かしますか",a:""}],
+  useFor:[],from:[...(memo?[memo.id]:[]),month],status:"draft",by:"plain",editedAt:new Date().toISOString(),okAt:null,prev:null};
+}
+function netaParseCard(t){
+ try{const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)return null;return JSON.parse(t.slice(a,b+1));}catch(e){return null;}
+}
+async function netaBuildCard(redraft){
+ const s=netaSession(),cardBefore=redraft&&s.cardId?(D.neta.cards.find(c=>c.id===s.cardId)||null):null;
+ const memo=s.memoId?(D.neta.memos.find(m=>m.id===s.memoId)||null):null;
+ const materials={
+  month:netaMonth(),scene:s.scene,sceneOther:s.sceneOther,feel:s.feel,feelText:s.feelText,
+  answers:s.answers,memo:memo?{d:memo.d,text:memo.text}:null,askAnswers:s.askAnswers,
+  insight:s.insight,facts:s.insight.fact,previousCard:cardBefore};
+ const btn=qs("#netaBuild");if(btn){btn.disabled=true;btn.textContent="カードを作っています…";}
+ let card=null;
+ try{
+  if(!D.settings.apiKey)throw new Error("APIキーがありません");
+  const text=await callClaude(NETA_SYS,[{role:"user",content:JSON.stringify(materials)}]);
+  card=netaParseCard(text);if(!card)throw new Error("カードの形が読めません");
+ }catch(e){
+  card=netaPlainCard();card.by="plain";
+ }
+ card.id="nc"+Date.now().toString(36);card.status="draft";card.editedAt=new Date().toISOString();card.okAt=null;
+ card.prev=cardBefore?{...cardBefore}:null;
+ card.objFact=s.insight.fact||"";
+ card.from=[...(memo?[memo.id]:[]),netaMonth()];
+ if(!s.insight.insight1&&!s.insight.insight2)card.objective="";
+ card.scene=(card.scene&&card.scene.includes(card.scene))?card.scene:(s.scene[0]||"その他");
+ D.neta.cards.push(card);s.cardId=card.id;s.step=9;s.status="doing";
+ await save("neta");netaSaveSession();
+}
+let netaTalkTimer=null;
+function netaStartTalkTimer(){
+ clearInterval(netaTalkTimer);let n=30;
+ toast("30秒で言ってみる："+n+"秒");
+ netaTalkTimer=setInterval(()=>{n--;if(n<=0){clearInterval(netaTalkTimer);try{planChime();}catch(e){}toast("終わり!");}else if(n===10)toast("あと10秒");},1000);
+}
+function netaNumberWarnings(card){
+ const answerText=JSON.stringify(netaMaterialsForCard(netaSession()));
+ const nums=[...new Set((JSON.stringify(card).match(/[0-9０-９一二三四五六七八九十百千万億]+/g)||[]))];
+ return nums.filter(n=>!answerText.includes(n));
+}
+function netaMaterialsForCard(s){
+ const memo=s.memoId?(D.neta.memos.find(m=>m.id===s.memoId)||{}):{};
+ return {memo:memo.text||"",answers:s.answers,insight:s.insight,askAnswers:s.askAnswers};
+}
+function netaCardHtml(card,editable){
+ const fields=[["when","いつ・どこ"],["issue","課題"],["action","自分の行動"],["result","結果"],["objective","客観的に見ると"],["learn","学び"],["future","今後"]];
+ const warns=netaNumberWarnings(card);
+ const warning=warns.length?`<p class="note" style="color:#8a6300">この数字、ほんとう? ${warns.map(w=>`<span class="neta-num-warn">${esc(w)}</span>`).join(" ")}</p>`:"";
+ return `<div class="neta-card ${card.status==="draft"?"draft":""}">
+  ${editable?`<div class="form-row"><label>題名</label><input id="netaEditTitle" value="${esc(card.title||"面接ネタ")}"></div>`:`<h2>${esc(card.title||"面接ネタ")}</h2>`}<p class="note">${esc(card.scene||"")} / ${esc(card.status==="draft"?"下書き":"OK済み")}</p>
+  ${warning}
+   <h3>30秒で話す文章</h3><div>${editable?`<textarea id="netaEditTalk" rows="5">${esc(card.talk30||"")}</textarea>`:`<p>${esc(card.talk30||"(まだ)")}</p>`}</div>
+   <button class="btn sub sm" onclick="netaStartTalkTimer()">⏱ 30秒で言ってみる</button>
+  ${fields.map(([k,label])=>`<div class="neta-field"><b>${label}</b>${editable?`<textarea id="netaEdit_${k}" rows="2">${esc(card[k]||"")}</textarea>`:`<p>${esc(card[k]||(k==="objective"?"(まだ)": ""))}</p>`}</div>`).join("")}
+  ${(card.deep||[]).map((d,i)=>`<details class="neta-deep"><summary>${i+1}. ${esc(d.q||"")}</summary><p>${editable?`<textarea id="netaDeep_${i}" rows="2">${esc(d.a||"")}</textarea>`:esc(d.a||"(まだ)")}</p></details>`).join("")}
+  <p class="note">使える質問:${(card.useFor||[]).map(esc).join("・")||"(まだ)"}</p>
+ </div>`;
+}
+function netaCardEdit(cardId){
+ const c=D.neta.cards.find(x=>x.id===cardId);if(!c)return;
+ c.prev={...c};
+ if(nav[nav.length-1]=="neta-review"){
+  qs("#s-neta-review").innerHTML=netaCardHtml(c,true)+`<div class="btnrow"><button class="btn" onclick="netaCardSave('${c.id}')">保存する</button><button class="btn sub" onclick="netaSaveSession()">やめる</button></div>`;
+ }else{
+  if(nav[nav.length-1]!=="neta-cards")goTo("neta-cards");
+  qs("#netaCardView").innerHTML=netaCardHtml(c,true)+
+   `<div class="btnrow"><button class="btn" onclick="netaCardSave('${c.id}')">保存する</button><button class="btn sub" onclick="netaCardView('${c.id}')">やめる</button></div>`;
+ }
+}
+function netaCardSave(cardId){
+ const c=D.neta.cards.find(x=>x.id===cardId);if(!c)return;
+ c.prev=c.prev||{...c};
+ c.title=qs("#netaEditTitle")?qs("#netaEditTitle").value:c.title;
+ c.talk30=qs("#netaEditTalk")?qs("#netaEditTalk").value:c.talk30||"";
+ ["when","issue","action","result","objective","learn","future"].forEach(k=>{const e=qs("#netaEdit_"+k);if(e)c[k]=e.value;});
+ (c.deep||[]).forEach((d,i)=>{const e=qs("#netaDeep_"+i);if(e)d.a=e.value;});
+ c.editedAt=new Date().toISOString();save("neta");toast("なおしたよ");
+ if(nav[nav.length-1]=="neta-review")netaSaveSession();
+ else netaCardView(cardId);
+}
+async function netaCardOK(cardId){
+ const c=D.neta.cards.find(x=>x.id===cardId);if(!c)return;
+ c.status="ok";c.okAt=new Date().toISOString();await save("neta");
+ netaFinishMonth("done");
+}
+async function netaCardLater(cardId){
+ await save("neta");netaFinishMonth("done");
+}
+
+function netaCardView(cardId){
+ const c=D.neta.cards.find(x=>x.id===cardId);if(!c)return;
+ if(nav[nav.length-1]!=="neta-cards")goTo("neta-cards");
+ qs("#s-neta-cards").innerHTML=`<div id="netaCardView">${netaCardHtml(c,false)}
+  <div class="btnrow"><button class="btn sub" onclick="netaCardEdit('${c.id}')">✏️ なおす</button>
+  ${c.status==="draft"?`<button class="btn" onclick="netaCardOK('${c.id}')">OK</button>`:""}
+  <button class="btn sub" onclick="netaCardRedraft('${c.id}')">🐾 ポメに作り直してもらう</button></div></div>`;
+}
+async function netaCardRedraft(cardId){
+ const s=netaSession();const c=D.neta.cards.find(x=>x.id===cardId);if(c)s.cardId=c.id;
+ await netaBuildCard(true);
+}
+RENDER["neta-cards"]=function(){
+ netaEnsure();const cards=D.neta.cards.slice().sort((a,b)=>(b.okAt||b.editedAt||"").localeCompare(a.okAt||a.editedAt||""));
+ const ok=cards.filter(c=>c.status==="ok").length;
+ const scenes=[["部活","部活"],["委員会","委員会"],["クラスや行事","クラスや行事"],["その他","その他"]];
+ const counts=scenes.map(([key,label])=>`${label} ${cards.filter(c=>c.status==="ok"&&((c.scene||"").includes(key)||(key==="その他"&&!["部活","委員会","クラスや行事"].some(s=>(c.scene||"").includes(s))))).length}`);
+ qs("#s-neta-cards").innerHTML=`<div class="card"><h2>カード ${ok}枚 / 目標5〜8枚</h2><div class="neta-stars">${"★".repeat(Math.min(ok,8))}${"☆".repeat(Math.max(0,8-ok))}</div><p class="note">${counts.join(" / ")}</p></div>
+ ${cards.length?cards.map(c=>`<button class="neta-link ${c.status==="ok"?"done":""}" onclick="netaCardView('${c.id}')"><b>${esc(c.title||"面接ネタ")}</b><br><span class="note">${esc(c.scene||"")} / ${esc(c.status==="draft"?"下書き":"OK済み")}</span></button>`).join(""):`<div class="card"><p class="note">まだカードがありません。</p></div>`}`;
+ if(nav.length>1&&nav[nav.length-1]=="neta-cards"){}};
+function netaReviewPassScene(){
+ const s=netaSession();if(s.scene.length)return netaSceneNext();
+ s.step=3;netaSaveSession();
+}
+RENDER["neta-review"]=function(){
+ netaEnsure();const s=netaSession();netaReviewStart();
+ if(s.status==="done"||s.status==="none"){qs("#s-neta-review").innerHTML=`<div class="card"><p class="note">${s.status==="none"?"特になしで終わりました。また来月ね🐾":"ネタ帳に入れました🐾"}</p></div>`;return;}
+ let h=`<div class="neta-progress">${"●".repeat(Math.min(9,s.step+1))}${"○".repeat(Math.max(0,9-s.step-1))}</div><button class="btn sub sm" onclick="netaBack()" ${s.step===0?"disabled":""}>← ひとつ前へ</button>`;
+ if(s.step===0){
+  const ask=D.neta.asks.find(a=>!a.done);
+  if(ask){h+=`<div class="card"><p class="neta-q">${esc(ask.q)}</p><textarea id="netaAskAnswer" rows="3"></textarea><div class="neta-options"><button class="btn" onclick="netaAnswerAsk()">つぎへ</button><button class="btn sub" onclick="netaAnswerAsk(true)">わからない／パス</button></div></div>`;}
+  else{s.step=1;netaSaveSession();}
+ }
+ if(s.step===1){
+  const ms=netaMemoMonth(netaMonth());
+  h+=`<div class="card"><p class="neta-q">${ms.length?"この前こんなことをメモしてたね。どれにする？":"最近、どんな話を振り返る？"}</p>`;
+  if(ms.length){const rec=netaMemoRecommend(ms);ms.forEach(m=>h+=`<button class="neta-memo btn sub" onclick="netaChooseMemo('${m.id}')">${m.id===rec.id?"🐾 ":""}${esc(m.d)} ${esc(m.text)}</button>`);}
+  if(!ms.length){const prev=D.neta.cards.filter(c=>c.status==="ok").sort((a,b)=>String(b.okAt||"").localeCompare(String(a.okAt||"")))[0];const counts={部活:0,委員会:0,"クラスや行事":0};D.neta.cards.filter(c=>c.status==="ok").forEach(c=>{if(counts[c.scene]!=null)counts[c.scene]++;});const few=Object.keys(counts).sort((a,b)=>counts[a]-counts[b])[0];const month=Number(netaMonth().slice(5,7));const opener=prev?"前の月のカードにつながる話："+(prev.title||""):counts[few]<1?("最近、"+few+"ではどう？"):(NETA_SEASON()[month]?"今月は"+NETA_SEASON()[month]+"があったかな？":"最近、ほかに何かあった？");h+=`<p class="neta-q">${esc(opener)}</p>`;}
+  h+=`<div class="neta-options"><button class="btn sub" onclick="netaNoMemoOpener('few')">ほかの話にする</button><button class="btn sub" onclick="netaNothingMonth()">今月は特になし</button></div></div>`;
+ }
+ else if(s.step===2){
+  if(s.specialPrompt){h+=`<div class="card"><p class="neta-q">ちょっとでも、うれしかった・くやしかったことは？</p><div class="neta-options"><button class="btn" onclick="netaSpecialHas()">ある</button><button class="btn sub" onclick="netaSpecialNone()">ほんとうにない</button></div></div>`;}
+  else h+=`<div class="card"><p class="neta-q">近いものを選んでね(いくつでもOK)</p><div class="neta-options">${["部活","委員会","クラスや行事","授業・テスト勉強","友だち","家・習い事","その他","特になし"].map(sc=>`<button class="btn ${s.scene.includes(sc)?"":"sub"}" onclick="netaChooseScene('${sc}')">${esc(sc)}</button>`).join("")}</div>
+  ${s.scene.includes("その他")?`<div class="form-row"><label>その他</label><input id="netaSceneOther" value="${esc(s.sceneOther)}"></div>`:""}
+  <div class="btnrow"><button class="btn" onclick="netaSceneNext()">つぎへ</button><button class="btn sub" onclick="netaPass('scene')">わからない／パス</button></div></div>`;
+ }
+ else if(s.step===3){
+  h+=`<div class="card"><p class="neta-q">そのときの気持ちは？</p><div class="neta-options">${["うれしかった","くやしかった","こまった","びっくりした","がんばった","なんとなく覚えている"].map(f=>`<button class="btn ${s.feel.includes(f)?"":"sub"}" onclick="netaFeelToggle('${f}')">${f}</button>`).join("")}</div><div class="form-row"><label>自由入力</label><input id="netaFeelText" value="${esc(s.feelText)}" onchange="netaSession().feelText=this.value;netaSaveSession()"></div><div class="btnrow"><button class="btn" onclick="netaAnswerField('feel','')">つぎへ</button><button class="btn sub" onclick="netaAnswerField('feel','わからない／パス')">わからない／パス</button></div></div>`;
+ }
+ else if(s.step>=4&&s.step<=7){
+  const qsList=[["situation","どんな場面だった？ なにがこまってた？"],["action","自分は何をした？ 何か工夫した？"],["result","そのあとどうなった？"],["learn","いま思うことは？"]];
+  const [key,q]=qsList[s.step-4];
+  h+=`<div class="card"><p class="neta-q">${q}</p>${key==="situation"||key==="action"||key==="result"?`<div class="neta-hint">${(key==="situation"?["◯◯ができなかった","◯◯でもめた","◯◯が足りなかった"]:key==="action"?["人に聞いた","回数をふやした","やり方を変えた","みんなに声をかけた"]:["できるようになった","ちょっと変わった","まだ変わってない"]).map(t=>`<button class="btn sub" onclick="netaFollowHint('${key}','${esc(t)}')">${esc(t)}</button>`).join("")}</div>`:""}
+  <textarea id="netaFree_${key}" rows="4">${esc(s.answers[key]||"")}</textarea><div class="btnrow"><button class="btn" onclick="netaFreeAnswer('${key}')">つぎへ</button><button class="btn sub" onclick="netaPass('${key}')">わからない／パス</button></div></div>`;
+ }
+ else if(s.step===8){
+  const f=netaFacts();
+  s.insight.view=f.view;s.insight.fact=f.fact;
+  const question=f.view==="change"?"前とくらべて、なにか変わった？":f.view==="people"?"それで、まわりの人はどうなった？":f.view==="period"?"これって、どう思う？":"ふつうの中学生だったら、どうしてたと思う？";
+  h+=`<div class="card"><p class="neta-q">気づき</p>${f.fact?netaOpenFact():""}<p class="neta-q">${esc(question)}</p>
+   ${f.view==="period"?`<div class="neta-options"><button class="btn sub" onclick="netaInsightChoice('長いと思う')">長いと思う</button><button class="btn sub" onclick="netaInsightChoice('ふつうだと思う')">ふつうだと思う</button></div>`:""}
+   <textarea id="netaInsight1" rows="3">${esc(s.insight.insight1||"")}</textarea><div class="btnrow"><button class="btn" onclick="netaInsightNext()">つぎへ</button><button class="btn sub" onclick="netaInsightNext(true)">わからない／パス</button></div></div>`;
+ }
+ else if(s.step===9){
+  h+=`<div class="card"><p class="neta-q">ありがとう！ いまの話をカードにまとめるね🐾</p><button class="btn" id="netaBuild" onclick="netaBuildCard(false)">カードを作る</button></div>`;
+  if(s.cardId){const c=D.neta.cards.find(x=>x.id===s.cardId);if(c)h+=netaCardHtml(c,false)+`<div class="btnrow"><button class="btn" onclick="netaCardOK('${c.id}')">OK</button><button class="btn sub" onclick="netaCardEdit('${c.id}')">✏️ なおす</button><button class="btn sub" onclick="netaCardLater('${c.id}')">あとで</button></div>`;}
+ }
+ qs("#s-neta-review").innerHTML=h;
+};
+function netaAnswerAsk(pass){
+ const s=netaSession(),a=D.neta.asks.find(x=>!x.done);if(!a)return;
+ a.done=true;a.answeredIn=netaMonth();const el=qs("#netaAskAnswer");s.askAnswers.push({askId:a.id,q:a.q,a:pass?"わからない／パス":(el?el.value.trim(): "")});netaSaveSession();netaBuildCard(true);
+}
+function netaNoMemoOpener(kind){
+ const s=netaSession();s.opener=kind;
+ if(kind==="few"){
+  const counts={部活:0,委員会:0,"クラスや行事":0};D.neta.cards.filter(c=>c.status==="ok").forEach(c=>counts[c.scene]=(counts[c.scene]||0)+1);
+  const scene=Object.keys(counts).sort((a,b)=>counts[a]-counts[b])[0];
+  s.scene=[scene];s.step=3;netaSaveSession();return;
+ }
+ s.step=2;netaSaveSession();
+}
+function netaNothingMonth(){
+ const s=netaSession();
+ if(!s.specialPrompt){s.specialPrompt=true;netaSaveSession();return;}
+ D.neta.sessions[netaMonth()].status="none";save("neta");planMark(today(),"neta-month",true);toast("特になしで終わりました");goBack();
+}
+function netaNothingConfirm(){
+ // 「特になし」は1回だけ聞き直し、2回目で完了
+ netaNothingMonth();
+}
+function netaSpecialHas(){const s=netaSession();delete s.specialPrompt;s.step=2;s.specialPrompt=false;netaSaveSession();}
+function netaSpecialNone(){D.neta.sessions[netaMonth()].status="none";save("neta");planMark(today(),"neta-month",true);toast("特になしで終わりました");goBack();}
+function netaInsightChoice(v){const el=qs("#netaInsight1");if(el)el.value=v;}
+function netaInsightNext(pass){
+ const s=netaSession(),el=qs("#netaInsight1");s.insight.insight1=pass?"わからない／パス":(el?el.value.trim(): "");
+ s.step=9;netaSaveSession();
+}
+
+RENDER["neta-parent"]=function(){
+ netaEnsure();const month=netaMonth(),memos=netaMemoMonth(month),session=D.neta.sessions[month];
+ const status=session?(session.status==="done"?"済み":session.status==="none"?"特になし":session.status==="doing"?"まだ":"まだ"):"まだ";
+ const none=D.neta.memos.length?0:D.neta.memos.filter(m=>m.d.slice(0,7)==month).length;
+ const memoAll=D.neta.memos.filter(m=>m.d.slice(0,7)==month);
+ const noneDays=Object.entries(D.neta.days).filter(([d,v])=>d.slice(0,7)==month&&v==="none").length;
+ const memoDays=new Set(memoAll.map(m=>m.d)).size;
+ const ok=D.neta.cards.filter(c=>c.status==="ok").length,drafts=D.neta.cards.filter(c=>c.status==="draft").length;
+ let h=`<div class="card"><h2>今の状況</h2><p>今月のふりかえり: ${status}</p><p>確定カード ${ok}枚・下書き ${drafts}枚</p><p>今月のきょうのできごと: 記録${memoDays+noneDays}日(メモ${memoDays}日・なにもなし${noneDays}日)</p></div>`;
+ h+=`<div class="card"><h2>確定カード</h2>${D.neta.cards.filter(c=>c.status==="ok").map(c=>`<div class="neta-card"><h3>${esc(c.title||"面接ネタ")}</h3><p class="note">${esc(c.scene||"")} / ${esc(c.when||"")}</p><button class="btn sub" onclick="netaCardView('${c.id}')">読む</button></div>`).join("")||"<p class='note'>まだ確定カードがありません。</p>"}</div>`;
+ h+=`<div class="btnrow"><button class="btn" onclick="netaCopyAll()">📋 文字でコピー</button><button class="btn sub" onclick="netaExportJson()">📂 ファイルに保存</button></div>`;
+ h+=`<details class="card"><summary>記録の管理</summary><h3>きょうのできごと</h3>${D.neta.memos.map(m=>`<div class="bkrow"><div><b>${esc(m.d)}</b> ${esc(m.text)}</div><button class="btn danger sm" onclick="netaDeleteMemo('${m.id}')">🗑</button></div>`).join("")||"<p class='note'>メモはありません。</p>"}
+  <h3>ふりかえりの答え</h3>${Object.entries(D.neta.sessions).map(([m,s])=>`<div class="bkrow"><div><b>${esc(m)}</b><br>${esc(JSON.stringify(s.answers||{}))}</div></div>`).join("")||"<p class='note'>答えはありません。</p>"}
+  <h3>カード</h3>${D.neta.cards.map(c=>`<div class="bkrow"><div><b>${esc(c.title||"面接ネタ")}</b></div><button class="btn sub sm" onclick="netaRestoreCard('${c.id}')">前の版に戻す</button><button class="btn danger sm" onclick="netaDeleteCard('${c.id}')">🗑</button></div>`).join("")||"<p class='note'>カードはありません。</p>"}</details>`;
+ h+=`<div class="card"><h2>季節の行事</h2>${Object.entries(NETA_SEASON()).sort((a,b)=>Number(a[0])-Number(b[0])).map(([mo,v])=>`<div class="form-row"><label>${mo}月</label><input value="${esc(v)}" onchange="netaSeasonSet(${mo},this.value)"></div>`).join("")}</div>`;
+ h+=`<button class="btn sub" onclick="netaResetReview()">今月のふりかえりをもう一度出す</button>`;
+ qs("#s-neta-parent").innerHTML=h;
+};
+function netaCopyAll(){
+ const text=D.neta.cards.map(c=>`【${c.title||"面接ネタ"}】(${c.scene||""})\n30秒: ${c.talk30||"(まだ)"}\nいつ・どこ: ${c.when||""}\n課題: ${c.issue||""}\n行動: ${c.action||""}\n結果: ${c.result||""}\n客観的に見ると: ${c.objective||""}\n学び: ${c.learn||""}\n今後: ${c.future||""}`).join("\n\n");
+ copyText(text||"カードはまだありません");
+}
+function netaExportJson(){
+ const blob=new Blob([JSON.stringify({app:"manabiba-neta",exportedAt:new Date().toISOString(),neta:D.neta})],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="manabiba_neta_"+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function netaDeleteMemo(id){if(!confirm("この一言を消しますか?"))return;D.neta.memos=D.neta.memos.filter(m=>m.id!==id);save("neta");renderCurrent();}
+function netaDeleteCard(id){if(!confirm("このカードを消しますか?"))return;D.neta.cards=D.neta.cards.filter(c=>c.id!==id);save("neta");renderCurrent();}
+function netaRestoreCard(id){const c=D.neta.cards.find(x=>x.id===id);if(!c||!c.prev)return toast("元に戻せる前の版がありません");Object.assign(c,c.prev);c.prev=null;save("neta");toast("1つ前の版に戻しました");renderCurrent();}
+function netaSeasonSet(m,v){D.neta.season[m]=v.trim();save("neta");}
+function netaResetReview(){const s=D.neta.sessions[netaMonth()];if(s){s.status="todo";s.doneAt=null;s.step=0;}save("neta");toast("今月のふりかえりをもう一度出しました");renderCurrent();}
+
 const PPOME_SYS=`あなたは「親ポメ」。中学1年生・香凜さんの保護者(お母さん)向けの学習コーチAI。
 
 # 役割
@@ -1526,6 +1976,16 @@ const MANUAL=`## 全体
 - 親ポメ(お母さん用):保護者モードのタイルから開く。教え方や進め方の相談ができる。ここで聞けば、まなびばの使い方も答える。
 - ポメに渡している情報(今の状況)は、保護者モード→🤖ポメの設定で見られる。中身は、暗記カードの直近の覚えていないもの、今日の日課、学校ドリルで×が残っている問題(本人の答えと正解)。
 - ポメの設定:APIキー・モデル名の変更、接続テスト。
+
+## 面接ネタ記録
+- 名前は「きょうのできごと」「今月のふりかえり」「香凜の面接ネタ帳」。きょうのできごとは毎日の今日のやることのいちばん最後に出る。何もなければ「なにもなし」を1回タップするだけで終わる。文字でもマイクでも一言を残せる。行にチェックを付けたあとも、同じ日にもう1つ足せる。
+- 今月のふりかえりは、毎月1日に②暗記のあとに出て、その月に済むか「特になし」で終えるまで翌日にも出続ける。月が変わると前の月は出さず、新しい月になる。
+- 話の切り出しは、前回以降のきょうのできごとのメモがあればその中から話がふくらみそうなものを提案する。メモが無ければ、前の月のカード→カードが少ない場面→季節の行事の順で1つだけ出す。「特になし」は、うれしい・くやしいことがあるか1回だけ聞いてから、ほんとうにないときだけ終える。
+- 深掘りは場面・気持ち・何がこまったか・何をしたか・結果・いま思うことを聞く。答えが10文字未満の時だけ、具体的にはどんなふうかを1回聞く。
+- 気づきでは、アプリの記録から事態の期間・回数、前との違い、まわりへの影響などを事実として見せる。ポメは評価したり「すごいね」と言ったりせず、香凜さんの答えだけを聞く。
+- 最後にポメが香凜さんの言葉を並べ替えてネタカードにする。数字や事実を勝手に足さない。香凜さんは下書きを読んで直す・OK・あとでから選ぶ。OKしたカードだけ確定カードになる。
+- 30秒で話す文章、いつ・どこ、課題、行動、結果、客観的に見ると、学び、今後、深掘りの答えは、本人がその場で直せる。保護者モードではカードの消去・1つ前の版に戻す・季節の行事の直し・文字コピー・ファイル保存ができる。
+- 保護者モードの「面接ネタ」タイルは見るだけで、保護者がカードに直接直すことはしない。
 
 ## バックアップ(保護者モード)
 - 「バックアップを書き出す」でファイルが保存される(APIキーも入っているので人に渡さない)。「バックアップを読み込む」で戻せる。`;
@@ -1699,6 +2159,7 @@ RENDER.pset=function(){
   <div class="card"><h2>ポメに渡している情報</h2>
    <p class="note">ポメは、会話のたびに次の「今の状況」を一緒に受け取ります。これ以外の記録は見ていません。</p>
    <div class="ctxbox">${esc(ctxSummary())}</div>
+   <details class="more"><summary>面接ネタを作るポメの指示文</summary><div class="ctxbox">${esc(NETA_SYS)}</div></details>
    <details class="more"><summary>親ポメが持っている「まなびばの説明書」</summary><div class="ctxbox">${esc(MANUAL)}</div></details></div>`;};
 
 /* 画面の名前 */
@@ -1790,6 +2251,13 @@ function planDayInfo(iso){
    {key:"fix",no:"⑥",title:"直し",hint:"答えを見て理解する",min:20,act:"none"});
  }else if(type==="A"){rows.push(X,{...M,hint:memo.label+"の暗記カード(すきま時間)"});}
  else if(type==="memo"){rows.push({...M,no:"①"});}
+ // 面接ネタ記録。ふりかえりは、済むまで毎日出し続ける。きょうのできごとは毎日の最後の行。
+ if(netaMonthlyShouldShow(iso)){
+  const mo=iso.slice(0,7),mi={key:"neta-month",no:"",title:"今月のふりかえり",hint:"ポメと話してネタカードを作る",min:5,act:"neta-review"};
+  const memoIndex=rows.findIndex(r=>r.key==="memo");
+  rows.splice(memoIndex>=0?memoIndex+1:Math.min(2,rows.length),0,mi);
+ }
+ rows.push({key:"neta-day",no:"",title:"きょうのできごと",hint:"一言でOK",min:10,act:"neta-day"});
  rows.forEach((r,i)=>{r.no=CIRC[i]||"・";}); // 行の番号は並び順でふり直す
  return {iso,type,main,mn,phase:ph.phase,left:ph.left,rows};}
 const planDone=iso=>planInit().done[iso]||{};
@@ -1859,6 +2327,8 @@ function planRowGo(key){
  const iso=today(),info=planDayInfo(iso),r=info.rows.find(x=>x.key===key);if(!r)return;
  if(!planDone(iso)[key])planTimerStart(iso,key,r.min);
  if(r.act==="cards")planOpenCards(r.sub,key);
+ else if(r.act==="neta-day")goTo("neta");
+ else if(r.act==="neta-review")goTo("neta-review");
  else if(r.act==="link"){
   const l=(D.links||[]).find(x=>/スタサプ|studysapuri/i.test((x.name||"")+(x.url||"")));
   if(l)window.open(l.url,"_blank","noopener");else toast("スタサプのリンクが見つかりません(🔑保護者→🔗リンク管理)");}
@@ -1889,8 +2359,7 @@ RENDER.home=function(){
    ${info.main?`<span class="chip main">メイン:${esc(info.mn)}</span>`:""}${phTxt}</div>
    ${info.rows.length?`<div class="prog">${cnt.n}/${cnt.all}</div>`:""}</div>`;
  let body;
- if(info.type==="off")body=`<div class="card"><p class="note" style="font-size:16px;text-align:center;padding:14px 0">🌿 今日はお休みです</p></div>`;
- else if(next)body=`<div class="prows">${info.rows.map(r=>{
+ if(next)body=`<div class="prows">${info.rows.map(r=>{
    const d=!!dn[r.key];
    return `<div class="prow ${d?"done":""} ${r.key===next.key?"next":""}">
     <button class="pchk" onclick="planToggle('${r.key}')" aria-label="チェック">${d?"✓":""}</button>
@@ -1902,7 +2371,9 @@ RENDER.home=function(){
  const ex=examActive();let exb="";
  if(ex){const lf=examSubsLeft(ex),hot=lf.some(s=>{const d=examDue(ex,s);return d&&daysBetween(today(),d)<=2;});
   exb=`<button class="exbtn ${hot?"hot":""}" onclick="goTo('exam')">📝 テスト範囲・提出物<span>${ex.subs.length?(lf.length?"提出物 のこり"+lf.length+"件"+(hot?"(もうすぐ締切)":""):"提出物 ぜんぶ終わり✓"):"範囲を見る"} ▶</span></button>`;}
- qs("#s-home").innerHTML=head+exb+body;};
+ const okCards=(D.neta.cards||[]).filter(c=>c.status==="ok").length;
+ const netaLink=`<button class="neta-link" onclick="goTo('neta-cards')">📖 香凜の面接ネタ帳<span> ${okCards}枚 ▶</span></button>`;
+ qs("#s-home").innerHTML=head+exb+body+netaLink;};
 
 /* --- 保護者:カレンダー --- */
 let calMonth=null,calMode="A";
