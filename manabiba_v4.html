@@ -228,6 +228,20 @@ body.parent .chat{height:calc(100vh - var(--bar-h) - 44px)}
 .photo-prev .pp button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px}
 .chimg{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:6px;cursor:zoom-in}
 @media(max-width:420px){.chat-in .tool{width:42px}}
+.chat.dropping .chat-scroll{outline:3px dashed var(--pome);outline-offset:-3px;border-radius:12px;background:var(--pome-soft)}
+/* 学校ドリルの解く画面の上に重ねて開くポメ(写真はうしろに見えたまま。横長=右側、縦長=下側) */
+.psheet{position:fixed;z-index:55;background:#fff;display:none;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.18);
+ left:0;right:0;bottom:0;height:min(64vh,640px);border-radius:20px 20px 0 0;padding:10px 12px calc(8px + env(safe-area-inset-bottom))}
+.psheet.open{display:flex}
+@media(orientation:landscape) and (min-width:700px){.psheet{left:auto;top:calc(var(--bar-h) + 6px);height:auto;width:min(460px,42vw);border-radius:20px 0 0 20px;box-shadow:-6px 0 24px rgba(0,0,0,.18)}}
+.psheet-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px}
+.psheet-head b{font-family:var(--disp);font-size:15px;white-space:nowrap}
+.psheet-head .grow{flex:1;min-width:0;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psheet-head .btn{min-height:38px;padding:4px 12px;font-size:13px;flex:none}
+.psheet-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.psheet .chat{height:100%;min-height:0}
+.psheet .chat-head{display:none}
+.btn.pomeask{background:var(--pome-soft);border:1.5px solid var(--pome);color:#7a5530}
 .pad-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
 .form-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .form-row label{min-width:64px;font-size:13px;color:var(--ink-soft)}
@@ -244,7 +258,24 @@ body.parent .chat{height:calc(100vh - var(--bar-h) - 44px)}
 body.hasTimer .timerbar{display:flex}
 body.hasTimer main{padding-top:calc(var(--bar-h) + 66px)}
 .tb-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-c{font-size:20px;font-variant-numeric:tabular-nums}
+.tb-c{font-size:24px;font-variant-numeric:tabular-nums}
+.tb-st{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;background:#fff;border:1.5px solid var(--mint);font-size:13px;color:#2f7d63}
+.tb-dot{width:10px;height:10px;border-radius:50%;background:#2fa37a;animation:tbblink 1.2s ease-in-out infinite}
+@keyframes tbblink{0%,100%{opacity:1}50%{opacity:.25}}
+.timerbar.up{background:#FDF0D8;border-bottom-color:#E8A33B}
+.timerbar.up .tb-st{border-color:#E8A33B;color:#9a5d00}
+/* ホームの行の右:はじめるボタン・計測中の表示 */
+.pgo{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;min-height:56px;padding:4px 10px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:#2f7d63;font-family:var(--disp);font-weight:900;font-size:16px;line-height:1.2}
+.pgo small{font-size:11.5px;font-weight:700;color:var(--ink-soft)}
+.prow.next .pgo{background:var(--mint);color:#fff;border-color:var(--mint);box-shadow:0 3px 0 #3f8f74}
+.prow.next .pgo small{color:#eafff6}
+.prow.run{border-color:#2fa37a;background:#E9F7F0;box-shadow:0 0 0 3px rgba(47,163,122,.3)}
+.prow.run.up{border-color:#E8A33B;background:#FDF5E6;box-shadow:0 0 0 3px rgba(232,163,59,.3)}
+.prun{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px}
+.prun .st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#2f7d63}
+.prow.run.up .prun .st{color:#9a5d00}
+.prun b{font-family:var(--disp);font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.prun button{min-height:34px;padding:0 12px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
 .tb-b{min-height:38px;padding:0 12px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
 .tb-b.sub{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .dayhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
@@ -603,6 +634,10 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
     </div>
   </div>
 </div>
+<div class="psheet" id="pomeSheet" role="dialog" aria-label="ポメに聞く">
+  <div class="psheet-head"><b>🐶 ポメに聞く</b><span class="grow" id="pomeSheetLabel"></span><button class="btn sub" onclick="pomeSheetClose()">✕ ドリルにもどる</button></div>
+  <div class="psheet-body" id="pomeSheetBody"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="tests/tests.js"></script><!-- 自宅テスト・計算10分の一覧(Claudeが毎月 tests/ に足す)。無くても動く -->
@@ -813,6 +848,7 @@ const TITLES={home:"今日の日課",cards:"暗記カード",drill:"学校ドリ
 let nav=["home"];
 function show(){
  stopChatVoice(); // 画面を移ったら音声の会話モードは終わる
+ pomeSheetClose(true); // 解く画面の上に重ねたポメも閉じる
  const id=nav[nav.length-1];
  qsa(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
  document.body.classList.toggle("solving",id==="solve"); // 解く画面は画面の高さぴったりに収める
@@ -1055,7 +1091,7 @@ function flushChatVoiceInterim(){
 function resumeChatVoice(screenId){
  if(!chatVoiceMode||chatRecog)return;
  const sc=qs("#"+screenId);
- if(!sc||!sc.classList.contains("on")){stopChatVoice();return;}
+ if(!sc||!(sc.classList.contains("on")||sc.classList.contains("open"))){stopChatVoice();return;}
  startChatRecog();}
 function chatVoiceInput(targetId,statusId,btnEl){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2035,6 +2071,7 @@ const MANUAL=`## 全体
 - 入力の欄の横の🎤=声で入れる(1回話すと止まる。英語の問題は英語で聞き取る。数学は「エックス イコール マイナス 3」→x=-3 のように記号にする)。✍️=手書きで書いて「読み取る」(Claudeが読むのでAPIキーが要る。書きまちがいは直さずにそのまま読む)。どちらも入った字は欄の中で直せる。声で入れた英語は、つづりや大文字・ピリオドが自分で書いたものではないので、確かめてから「こたえあわせ」する。
 - 判定:全角・半角と空白の違いは気にしない。英語のコンマ・?・大文字、数学の符号と単位は判定に入る。まちがえると、自分の答えと正解を上下に並べ、違う文字に色が付く。
 - 式・記述・作図(ノートに書く問題)は「答えを見る」で答えのページが出る。採点の目安を全部☑すると「○ できた」が押せる。
+- 「🐶 ポメに聞く」(解く画面の下のボタン):画面を切り替えずに、ポメの会話がその場に重なって開く(横長の画面は右側、縦長の画面は下側。写真はうしろに見えたまま動かせる)。今の大問の写真(オレンジ枠の所)がはじめから付いていて、何も書かずに「送る」でも聞ける(写真はタップで切りなおし、✕で外せる)。ポメには教科・ページ・大問・小問ごとの正解・本人の答え(書きかけ・○×)も渡すが、考えて解く問題では正解をいきなり言わない。「✕ ドリルにもどる」で閉じると、書きかけの答えもそのまま続きから解ける。同じ大問でもう一度押すと、さっきの会話の続き。会話はポメの「💬 これまで」にも「📖 数学 p52 1」のような名前で残る(何も送らずに閉じた時は残らない)。
 - 「次へ」で次の大問へ。同じページならズームの場所だけが動く。
 - 「まだ習ってない」:授業でまだやっていない大問を飛ばす。1週間たったら、また出る。
 - 「この問題おかしい」:写真の位置ずれ・正解のまちがいなどを、お母さんに知らせる。その問題は×にならず、直すまで出ない。
@@ -2073,7 +2110,7 @@ const MANUAL=`## 全体
   - 暗記:その日の教科の暗記カードが開く。カードを1周終えると自動でチェックが付き、ホームに戻る。
   - スタサプ:スタサプのリンクが別のタブで開く(リンクはリンク集にあるもの)。
   - 前日の×・学校ワーク:ドリルができるまではチェックだけ。直し・休憩もチェックだけ。
-- 行をタップすると「時間の目安タイマー」が上に出て、時間が来るとやさしい音が鳴る。時間は目安で、つづけてもよい。「✓ おわった」でチェックが付く。「とめる」で止まる。大事なのは時間ではなく順番。
+- 行の右の「▶ はじめる(◯分)」ボタン(次にやる行は緑で塗られて一番目立つ)を押すと、「時間の目安タイマー」が動き出し、その作業も始まる(行の文字をタップしても同じ)。動いている間は、その行が濃い緑になり「● 計測中」と残り時間が出る。画面の上にも「● 計測中」の帯が出て、ほかの画面に移っても見える。時間が来るとやさしい音が鳴り、行と帯がオレンジの「🔔 時間です」に変わる。時間は目安で、つづけてもよい。「✓ おわった」でチェックが付く。「とめる」(上の帯)で止まり、行は「▶ はじめる」に戻る。大事なのは時間ではなく順番。
 - 全部チェックすると「今日はおわり!」と出る。
 - 日の種類ごとのやること: 通常=①前日の×15分 ②暗記15分 ③スタサプ「今週のミッション」30分 ④休憩15分 ⑤学校ワーク40分 ⑥直し20分。暗記＋直し(夜練・試合など時間が少ない日)=①前日の×15分 ②暗記(英単語か漢字)。暗記のみ=暗記15分。休み=何もなし。自宅テスト(月1回)=①自宅テスト50分 ②丸つけ10分(おうちの人) ③☆と空欄の直し20分(前日の×・暗記は無し)。①②の行をタップすると、今月の自宅テストの画面(問題を開く・結果を入れる)が開く。
 - 毎週日曜が「通常」の日(テスト前の1〜3期でない時)は、②暗記のあとに「計算10分」(計算プリント、Claudeが月1回まとめて作る。行をタップすると今週の1枚が開き、正解の数と時間を入れられる)が入り、スタサプが20分になる(1日の合計は同じ)。日曜が通常でない週は入らない(次の週へ持ち越さない)。行の番号①②…は並び順でふり直す。
@@ -2128,14 +2165,14 @@ const MANUAL=`## 全体
 
 ## ポメ
 - ポメ(香凜さん用):考え方を引き出す係。暗記ものは答えをすぐ教える。入力は文字・🎤音声(会話モード:押すと返事のあとも自動で聞き取り、もう一度押すと終わる)・✍️手書き・📷写真。返事の途中で「⏹ 中断」できる。
-- 📷写真(ポメのみ):📷を押すと、カメラで撮る/写真をえらぶ、が出る。撮ったあとに、必要な所だけ枠で切り取れる(角・辺をドラッグで大きさ、中をドラッグで場所、↻で回転)。「これでOK」を押すと入力欄の上に小さく出て(タップで切りなおし、✕で取りやめ)、メッセージをつけて(つけなくても可)送れる。送った写真は会話の中に残り、タップで大きく見られる。ポメに渡すのは、その会話の直近2枚の写真(古い写真は「省略」と伝わる)。写真はこの端末の中に保存され、バックアップにも入る。親ポメは写真を使えない。
+- 📷写真(ポメのみ):📷を押すと、カメラで撮る/写真をえらぶ、が出る。撮ったあとに、必要な所だけ枠で切り取れる(角・辺をドラッグで大きさ、中をドラッグで場所、↻で回転)。「これでOK」を押すと入力欄の上に小さく出て(タップで切りなおし、✕で取りやめ)、メッセージをつけて(つけなくても可)送れる。送った写真は会話の中に残り、タップで大きく見られる。ポメに渡すのは、その会話の直近2枚の写真(古い写真は「省略」と伝わる)。写真はこの端末の中に保存され、バックアップにも入る。スクリーンショットなどの画像は、入力欄に貼り付け(パソコンはCtrl+V、スマホ・タブレットは入力欄を長押し→「ペースト」)、またはパソコンで会話の所へドラッグしても入れられる(📷と同じ切り取り画面が出る)。親ポメは写真を使えない。
 - 親ポメ(お母さん用):保護者モードのタイルから開く。教え方や進め方の相談ができる。ここで聞けば、まなびばの使い方も答える。
 - ポメに渡している情報(今の状況)は、保護者モード→🤖ポメの設定で見られる。中身は、暗記カードの直近の覚えていないもの、今日の日課、学校ドリルで×が残っている問題(本人の答えと正解)。
 - ポメの設定:APIキー・モデル名の変更、接続テスト。
 
 ## 面接ネタ記録
 - 名前は「きょうのできごと」「今月のふりかえり」「香凜の面接ネタ帳」。きょうのできごとは毎日の今日のやることのいちばん最後に出る。何もなければ「なにもなし」を1回タップするだけで終わる。文字でもマイクでも一言を残せる。行にチェックを付けたあとも、同じ日にもう1つ足せる。
-- 「きょうのできごと」と「今月のふりかえり」の行ではタイマーを動かさない。右の「10秒」「5分」は目安だけで、行の□を直接押してもその場ではチェックせず、この行をタップして入力・ふりかえりの画面を開く。チェックが付くのは、きょうのできごとの「のこす」「なにもなし」と、ふりかえりの「OK・あとで・特になし」が終わったときだけ。
+- 「きょうのできごと」と「今月のふりかえり」の行ではタイマーを動かさない。右のボタンは「▶ ひらく」で、行の□を直接押してもその場ではチェックせず、この行をタップして入力・ふりかえりの画面を開く。チェックが付くのは、きょうのできごとの「のこす」「なにもなし」と、ふりかえりの「OK・あとで・特になし」が終わったときだけ。
 - 今月のふりかえりは、毎月25日から月末まで②暗記のあとに出て、その月に済むか「特になし」で終えるまで毎日出続ける。1日〜24日には出さず、月末までに済まなければその月の分は終わり、翌月25日から翌月の分が出る。
 - 話の切り出しは、前回以降のきょうのできごとのメモがあればその中から話がふくらみそうなものを提案する。メモが無ければ、前の月のカード→カードが少ない場面→季節の行事の順で1つだけ出す。「特になし」は、うれしい・くやしいことがあるか1回だけ聞いてから、ほんとうにないときだけ終える。
 - 深掘りは場面・気持ち・何がこまったか・何をしたか・結果・いま思うことを聞く。答えが10文字未満の時だけ、具体的にはどんなふうかを1回聞く。
@@ -2156,27 +2193,30 @@ function chatCur(k){const a=chatsOf(k);if(!a.length)a.push(newChatObj(k));return
 /** 画面を開いた時:過去の会話は残したまま、使われていない空の会話が先頭に無ければ新しく用意する */
 function chatFresh(k){const a=chatsOf(k);if(!a.length||a[0].msgs.length){a.unshift(newChatObj(k));save("pome");}}
 function chatNew(k){chatFresh(k);if(chatsOf(k)[0].msgs.length===0)chatBuild(k);}
+const chatHost={pome:null,ppome:null}; // 会話を描く場所(ふだんは各画面。学校ドリルから開いた時は重ねたシート)
 function chatBuild(k){
- qs("#s-"+k).innerHTML=`<div class="chat">
+ const host=qs(chatHost[k]||"#s-"+k);if(!host)return;
+ host.innerHTML=`<div class="chat" id="${k}Chat">
   <div class="chat-head"><div class="grow" id="${k}Title"></div>
    <button class="btn sub" style="min-height:38px;padding:4px 14px;font-size:13px" onclick="chatNew('${k}')">＋ 新しい</button>
    <button class="btn sub" style="min-height:38px;padding:4px 14px;font-size:13px" onclick="chatHist('${k}')">💬 これまで</button></div>
   <div class="chat-scroll" id="${k}Msgs"></div>
   <div class="voice-status" id="${k}VoiceStatus"></div>
   <div class="photo-prev" id="${k}Photo" hidden></div>
-  <div class="chat-in"><textarea id="${k}Input" rows="1" placeholder="${CHAT[k].ph}" onkeydown="chatKeydown(event,()=>chatSend('${k}'))" oninput="autoGrow(this)"></textarea>
+  <div class="chat-in"><textarea id="${k}Input" rows="1" placeholder="${chatCur(k).drill?"どこがわからない?":CHAT[k].ph}" ${CHAT[k].photo?`onpaste="chatPaste(event,'${k}')"`:""} onkeydown="chatKeydown(event,()=>chatSend('${k}'))" oninput="autoGrow(this)"></textarea>
    <button class="tool" title="声で入力(会話モード)" onclick="chatVoiceInput('${k}Input','${k}VoiceStatus',this)">🎤</button>
    <button class="tool" title="手書き" onclick="openPad('${k}Input')">✍️</button>
    ${CHAT[k].photo?`<button class="tool" title="写真を撮って質問" onclick="chatPickPhoto('${k}')">📷</button>`:""}
    <button class="send" id="${k}Send" onclick="chatSend('${k}')">送る</button></div></div>`;
  chatMsgs(k);photoPrevDraw(k);
+ if(CHAT[k].photo)chatDropBind(k);
  if(chatAbort[k]){const b=qs("#"+k+"Send");if(b)setChatSending(b,()=>chatAbort[k]&&chatAbort[k].abort());}}
 function chatMsgs(k){
  const box=qs("#"+k+"Msgs");if(!box)return;
  const c=chatCur(k),f=CHAT[k].face;
  const t=qs("#"+k+"Title");if(t)t.textContent=c.title;
  box.innerHTML=c.msgs.length?c.msgs.map(m=>`<div class="msg ${m.role==="user"?"me":""}">${m.role==="user"?"":`<span class="pface">${f}</span>`}<div class="bubble">${m.img?chatImgTag(m.img):""}${esc(m.content)}</div></div>`).join("")
-  :`<div class="msg"><span class="pface">${f}</span><div class="bubble">${k==="pome"?"こんにちは!今日はどこで困った?　問題をそのまま書いてくれてもいいよ🐾":esc(ctxSummary())+"\n\n何について相談しますか?(例:「日課表を変えたい時はどうすればいい?」「説明タイムで代入をどう聞けばいい?」)"}</div></div>`;
+  :`<div class="msg"><span class="pface">${f}</span><div class="bubble">${k==="pome"&&c.drill?esc(c.drill.label)+" の問題だね。写真はもう付けてあるよ。どこで止まったか書いてね(書かずに「送る」でもOK)🐾":k==="pome"?"こんにちは!今日はどこで困った?　問題をそのまま書いてくれてもいいよ🐾":esc(ctxSummary())+"\n\n何について相談しますか?(例:「日課表を変えたい時はどうすればいい?」「説明タイムで代入をどう聞けばいい?」)"}</div></div>`;
  box.querySelectorAll("img[data-ref]").forEach(im=>{const r=im.dataset.ref;dbGet("images",r).then(v=>{if(v){CHIMG.set(r,v);im.src=v;im.removeAttribute("data-ref");box.scrollTop=box.scrollHeight;}}).catch(()=>{});});
  box.scrollTop=box.scrollHeight;}
 function chatHist(k){
@@ -2206,14 +2246,27 @@ async function chatApiMessages(c){
   out.push({role:m.role,content:m.img?m.content+"(写真は省略)":m.content});}
  return out;}
 function chatPickPhoto(k){photoFor=k;const f=qs("#photoFile");f.value="";f.click();}
-function photoPicked(inp){
- const f=inp.files&&inp.files[0];if(!f)return;
+function photoPicked(inp){const f=inp.files&&inp.files[0];if(f)photoFromFile(f,photoFor);}
+/* スクリーンショットなどを貼り付け(Ctrl+V・長押しの「ペースト」)・ドラッグで入れた時も、📷と同じ切り取りへ進む */
+function chatPaste(e,k){
+ const items=[...((e.clipboardData&&e.clipboardData.items)||[])],it=items.find(x=>x.kind==="file"&&/^image\//.test(x.type));
+ const f=it&&it.getAsFile();if(!f)return; // 画像でなければ、ふつうの文字の貼り付け
+ e.preventDefault();photoFromFile(f,k);}
+function chatDropBind(k){
+ const el=qs("#"+k+"Chat");if(!el)return;
+ const has=e=>[...((e.dataTransfer&&e.dataTransfer.items)||[])].some(x=>x.kind==="file");
+ el.addEventListener("dragover",e=>{if(!has(e))return;e.preventDefault();el.classList.add("dropping");});
+ el.addEventListener("dragleave",e=>{if(!el.contains(e.relatedTarget))el.classList.remove("dropping");});
+ el.addEventListener("drop",e=>{el.classList.remove("dropping");const f=[...((e.dataTransfer&&e.dataTransfer.files)||[])].find(x=>/^image\//.test(x.type));
+  if(!has(e))return;e.preventDefault();if(f)photoFromFile(f,k);else toast("写真(画像)だけ入れられます");});}
+function photoFromFile(f,k){
+ if(f.type&&!/^image\//.test(f.type)){toast("写真(画像)だけ入れられます");return;}
  const url=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{ // 写真が大きすぎると重いので、切り取り前に長辺2000pxまで縮める
   const r=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");
   cv.width=Math.round(im.naturalWidth*r);cv.height=Math.round(im.naturalHeight*r);
   cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
-  cropOpen(photoFor,cv.toDataURL("image/jpeg",0.9));};
+  cropOpen(k,cv.toDataURL("image/jpeg",0.9));};
  im.onerror=()=>{URL.revokeObjectURL(url);toast("この写真は開けませんでした");};
  im.src=url;}
 function cropOpen(k,orig){
@@ -2268,7 +2321,7 @@ function photoPrevDraw(k){
 async function chatSend(k){
  if(chatAbort[k])return;
  flushChatVoiceInterim();
- const inp=qs("#"+k+"Input"),ph=chatPhoto[k],txt=(inp?inp.value.trim():"")||(ph?"この写真の問題を教えて。":"");if(!txt)return;
+ const inp=qs("#"+k+"Input"),ph=chatPhoto[k],txt=(inp?inp.value.trim():"")||(ph?(chatCur(k).drill?"この問題がわからない。":"この写真の問題を教えて。"):"");if(!txt)return;
  pauseChatVoice();
  chatAbort[k]=new AbortController(); // 写真の保存を待つ間に二重送信されないよう、先に「送信中」にする
  const c=chatCur(k),um={role:"user",content:txt};
@@ -2283,7 +2336,7 @@ async function chatSend(k){
  const btn=qs("#"+k+"Send");
  if(btn)setChatSending(btn,()=>chatAbort[k]&&chatAbort[k].abort());
  try{
-  const sys=k==="pome"?POME_SYS+"\n\n"+ctxSummary():PPOME_SYS+"\n\n# まなびばの説明書\n"+MANUAL+"\n\n"+ctxSummary();
+  const sys=k==="pome"?POME_SYS+"\n\n"+ctxSummary()+(c.drill?"\n\n"+c.drill.ctx:""):PPOME_SYS+"\n\n# まなびばの説明書\n"+MANUAL+"\n\n"+ctxSummary();
   const out=await callClaude(sys,history,t=>{msg.content=t;chatMsgs(k);},chatAbort[k].signal);
   msg.content=out;
   if(!out)c.msgs.pop();
@@ -2291,7 +2344,7 @@ async function chatSend(k){
  chatAbort[k]=null;
  const b2=qs("#"+k+"Send");if(b2)resetChatSending(b2,()=>chatSend(k));
  save("pome");chatMsgs(k);
- resumeChatVoice("s-"+k);}
+ resumeChatVoice(chatHost[k]?"pomeSheet":"s-"+k);}
 RENDER.pome=function(){chatBuild("pome");};
 RENDER.ppome=function(){chatBuild("ppome");};
 
@@ -2451,7 +2504,7 @@ function planTimerStart(iso,key,min){
  if(p.timer&&p.timer.date===iso&&p.timer.key===key&&p.timer.endsAt>Date.now())return; // 動いている最中ならそのまま
  p.timer={date:iso,key,min,endsAt:Date.now()+min*60000,fired:false};
  save("plan");planTimerRender();}
-function planTimerStop(){planInit().timer=null;save("plan");planTimerRender();}
+function planTimerStop(){planInit().timer=null;save("plan");planTimerRender();renderCurrent();}
 function planTimerDone(){
  const t=planInit().timer;if(!t)return;
  if(t.key==="neta-day"||t.key==="neta-month"){planInit().timer=null;save("plan");planTimerRender();return;}
@@ -2466,12 +2519,14 @@ function planTimerRender(){
  const info=planDayInfo(tt.date),r=info.rows.find(x=>x.key===tt.key);
  const nm=r?(r.no+" "+r.title):"";
  const left=tt.endsAt-Date.now();
+ bar.classList.toggle("up",left<=0);
  bar.innerHTML=left>0
-  ?`<span class="tb-t">⏱ ${esc(nm)}</span><b class="tb-c">${mmss(left)}</b><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`
-  :`<span class="tb-t">🔔 時間です(つづけてもOK)</span><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`;}
+  ?`<span class="tb-st"><i class="tb-dot"></i>計測中</span><span class="tb-t">${esc(nm)}</span><b class="tb-c">${mmss(left)}</b><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`
+  :`<span class="tb-st">🔔 時間です</span><span class="tb-t">${esc(nm)}(つづけてもOK)</span><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`;
+ const rc=qs("#prowCount");if(rc)rc.textContent=left>0?mmss(left):"時間です";}
 function planTick(){
  const t=D.plan&&D.plan.timer;if(!t)return;
- if(!t.fired&&Date.now()>=t.endsAt){t.fired=true;save("plan");planChime();toast("🔔 時間です。つづけても、おわってもOK");}
+ if(!t.fired&&Date.now()>=t.endsAt){t.fired=true;save("plan");planChime();toast("🔔 時間です。つづけても、おわってもOK");if(nav[nav.length-1]==="home")renderCurrent();}
  planTimerRender();}
 
 /* --- 行をタップした時の動き --- */
@@ -2524,13 +2579,21 @@ RENDER.home=function(){
    ${info.main?`<span class="chip main">メイン:${esc(info.mn)}</span>`:""}${phTxt}</div>
    ${info.rows.length?`<div class="prog">${cnt.n}/${cnt.all}</div>`:""}</div>`;
  let body;
+ const tm=D.plan.timer&&D.plan.timer.date===iso?D.plan.timer:null;
+ const noTimer=k=>k==="neta-day"||k==="neta-month";
+ const right=(r,d)=>{
+  if(d)return "";
+  if(tm&&tm.key===r.key){const left=tm.endsAt-Date.now();
+   return `<div class="prun"><span class="st">${left>0?'<i class="tb-dot"></i>計測中':"🔔"}</span><b id="prowCount">${left>0?mmss(left):"時間です"}</b><button onclick="planTimerDone()">✓ おわった</button></div>`;}
+  if(noTimer(r.key))return `<button class="pgo" onclick="planRowGo('${r.key}')">▶ ひらく</button>`;
+  return `<button class="pgo" onclick="planRowGo('${r.key}')">▶ はじめる<small>${r.min}分</small></button>`;};
  if(next)body=`<div class="prows">${info.rows.map(r=>{
-   const d=!!dn[r.key];
-   return `<div class="prow ${d?"done":""} ${r.key===next.key?"next":""}">
+   const d=!!dn[r.key],run=!d&&tm&&tm.key===r.key;
+   return `<div class="prow ${d?"done":""} ${r.key===next.key?"next":""} ${run?"run"+(tm.endsAt<=Date.now()?" up":""):""}">
     <button class="pchk" onclick="planToggle('${r.key}')" aria-label="チェック">${d?"✓":""}</button>
     <button class="pmain" onclick="planRowGo('${r.key}')"><b>${r.no} ${esc(r.title)}</b><small>${esc(r.hint)}</small></button>
-    <span class="pmin">⏱${r.min}</span></div>`;}).join("")}</div>
-   <p class="note" style="text-align:center;margin-top:10px">□ はチェック。行をタップすると始まります。時間は目安で、守るのは順番です。</p>`;
+    ${right(r,d)}</div>`;}).join("")}</div>
+   <p class="note" style="text-align:center;margin-top:10px">「▶ はじめる」を押すとタイマーが動きます(行の文字をタップしても同じ)。□ はチェック。時間は目安で、守るのは順番です。</p>`;
  else body=`<div class="prows">${info.rows.map(r=>`<div class="prow done"><span class="pchk">✓</span><div class="pmain"><b>${r.no} ${esc(r.title)}</b></div></div>`).join("")}</div>
    <div class="card" style="text-align:center;background:var(--mint-soft);border-color:var(--mint)"><div style="font-size:42px">🎉</div><h2>今日はおわり!</h2><p class="note">よくがんばりました。</p></div>`;
  const ex=examActive();let exb="";
@@ -2963,6 +3026,7 @@ function drawItems(){
  qs("#svActs").innerHTML=`
    ${allDone?`<button class="btn big" onclick="drillNext()">次へ ▶</button>`:autoLeft?`<button class="btn big" onclick="drillJudge()">こたえあわせ</button>`:""}
    <div class="sv-small">
+    <button class="btn sm pomeask" onclick="drillAskPome()">🐶 ポメに聞く</button>
     <button class="btn sub sm" onclick="drillReportAsk()">この問題おかしい</button>
     ${DS.mode==="work"&&!Object.keys(c.judged).length?`<button class="btn sub sm" onclick="drillSkip()">まだ習ってない</button>`:""}
     <button class="btn sub sm" onclick="drillQuit()">おわる</button>
@@ -3009,6 +3073,55 @@ function drillSelf(k,ok){const it=drillItemsNow()[k];drillMark(it,k,ok,ok?"(自�
 function drillNext(){DS.i++;if(DS.i>=DS.q.length){RENDER.solve();return;}drillPrep();solveDraw();qs("#svItems").scrollTop=0;}
 function drillSkip(){drillData().skip[drillEntry().bid]=today();save("drill");toast("1週間たったら、また出します");drillNext();}
 function drillQuit(){DS.q.length=DS.i;RENDER.solve();}
+/* --- 解いている途中でポメに聞く ---
+ * 解く画面の上にポメの会話を重ねて開く(画面は切り替えない。写真はうしろに見えたまま)。
+ * 今の大問の写真(オレンジ枠の所)を切り取って添付ずみにし、教科・ページ・小問・正解・本人の答えをポメに渡す。
+ * 同じ大問でもう一度開くと、さっきの会話の続きになる。「ドリルにもどる」で閉じると、答えの途中もそのまま。 */
+const DRILL_TYPE_JA={choice:"選択",word:"語句を書く",number:"数・式を書く",sentence:"文を書く",order:"並べかえ",self:"ノートに書いて自己判定"};
+function drillPomeCtx(){
+ const X=drillIndex(),e=drillEntry(),B=X.block[e.bid],c=DS.cur;
+ const its=drillItemsNow().map((it,k)=>{
+  const inp=qs("#inp_"+k);const a=(inp?inp.value:c.ans[k])||"";
+  const st=c.judged[k]?(c.ok[k]?"○ 正解した":"× まちがえた(本人の答え「"+a+"」)"):(a?"まだ答え合わせ前(いま書いている答え「"+a+"」)":"まだ答えていない");
+  return "- "+(it.no||"("+(k+1)+")")+":答え方="+(DRILL_TYPE_JA[it.type]||it.type)+(it.choices&&it.choices.length?"(選択肢:"+it.choices.join(" / ")+")":"")+"。正解「"+(it.answer||"")+"」"+((it.alt||[]).length?"(別解:"+it.alt.join(" / ")+")":"")+"。"+st;});
+ return `# いま学校ドリルで解いている問題(香凜さんが解く画面から「ポメに聞く」を押した)
+${subLabel(B.sub)}｜${B.bl.unit||""}　${B.book.workbook} p${B.page} 大問${B.bl.no||""}
+添付の写真は、この大問の部分(紙のワークを撮ったもの)。
+小問:
+${its.join("\n")}
+- 正解はポメが判断するための参考。Bタイプ(考えて解く問題)では、正解をいきなり言わない。A・Bの判定どおりに進める。
+- ×だった小問は、本人の答えと正解を比べて、どこでずれたかを一緒に見つける。
+- 写真に写っていても、聞かれていない小問の答えは言わない。`;}
+async function drillAskPome(){
+ if(!DS||!drillEntry())return;
+ const X=drillIndex(),e=drillEntry(),B=X.block[e.bid];if(!B)return;
+ const label=subLabel(B.sub)+" p"+B.page+" "+(B.bl.no||""),a=chatsOf("pome");
+ let c=a[0];
+ if(!(c&&c.drill&&c.drill.bid===e.bid&&c.date===today())){ // 別の大問なら新しい会話にする
+  if(!(c&&!c.msgs.length)){c=newChatObj("pome");a.unshift(c);}
+  c.date=today();c.title="📖 "+label;c.drill={bid:e.bid,label};chatPhoto.pome=null;
+  drillPomePhoto(B).then(p=>{if(p&&!chatCur("pome").msgs.length&&chatCur("pome")===c){chatPhoto.pome=p;photoPrevDraw("pome");}});}
+ c.drill.ctx=drillPomeCtx(); // 答え合わせの後に開き直した時も、最新の答えを渡す
+ save("pome");
+ qs("#s-pome").innerHTML=""; // 同じ部品の二重表示を防ぐ(ポメの画面は開いた時に作り直される)
+ chatHost.pome="#pomeSheetBody";qs("#pomeSheetLabel").textContent=label;
+ qs("#pomeSheet").classList.add("open");chatBuild("pome");
+ const ti=qs("#pomeInput");if(ti&&!matchMedia("(pointer:coarse)").matches)ti.focus();}
+/** 大問の写真を、オレンジ枠の所(少し余白つき)だけ切り取る。切りなおし用に、ページ全体も持たせる */
+async function drillPomePhoto(B){
+ const src=await drillImg(B.bk+"|q|"+B.page);if(!src)return null;
+ const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});if(!im)return null;
+ const W=im.naturalWidth,H=im.naturalHeight,R=B.bl.region||{x:0,y:0,w:1,h:1},m=0.02;
+ const x=Math.max(0,R.x-m)*W,y=Math.max(0,R.y-m)*H,w=Math.min(1,R.x+R.w+m)*W-x,h=Math.min(1,R.y+R.h+m)*H-y;
+ const draw=(sx,sy,sw,sh,mx)=>{const r=Math.min(1,mx/Math.max(sw,sh)),cv=document.createElement("canvas");
+  cv.width=Math.max(1,Math.round(sw*r));cv.height=Math.max(1,Math.round(sh*r));
+  const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",0.85);};
+ return {orig:draw(0,0,W,H,2000),crop:draw(x,y,w,h,1568)};}
+function pomeSheetClose(silent){
+ const sh=qs("#pomeSheet");if(!sh||!sh.classList.contains("open"))return;
+ if(!silent)stopChatVoice();
+ sh.classList.remove("open");chatHost.pome=null;qs("#pomeSheetBody").innerHTML="";
+ const a=chatsOf("pome");if(a[0]&&a[0].drill&&!a[0].msgs.length&&!chatAbort.pome){a.shift();chatPhoto.pome=null;save("pome");}} // 何も聞かずに閉じた会話は残さない
 function drillReportAsk(){
  openOv(`<h3>この問題おかしい</h3><p class="note" style="margin-bottom:8px">おうちの人に知らせます。この問題は×にしません。</p>
   <div class="btnrow" style="flex-direction:column">${["写真の位置がずれている","正解がちがう","答え方がおかしい","その他"].map(r=>`<button class="btn sub" onclick="drillReport('${r}')">${r}</button>`).join("")}</div>`);}
