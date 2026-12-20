@@ -244,7 +244,24 @@ body.parent .chat{height:calc(100vh - var(--bar-h) - 44px)}
 body.hasTimer .timerbar{display:flex}
 body.hasTimer main{padding-top:calc(var(--bar-h) + 66px)}
 .tb-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-c{font-size:20px;font-variant-numeric:tabular-nums}
+.tb-c{font-size:24px;font-variant-numeric:tabular-nums}
+.tb-st{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;background:#fff;border:1.5px solid var(--mint);font-size:13px;color:#2f7d63}
+.tb-dot{width:10px;height:10px;border-radius:50%;background:#2fa37a;animation:tbblink 1.2s ease-in-out infinite}
+@keyframes tbblink{0%,100%{opacity:1}50%{opacity:.25}}
+.timerbar.up{background:#FDF0D8;border-bottom-color:#E8A33B}
+.timerbar.up .tb-st{border-color:#E8A33B;color:#9a5d00}
+/* ホームの行の右:はじめるボタン・計測中の表示 */
+.pgo{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;min-height:56px;padding:4px 10px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:#2f7d63;font-family:var(--disp);font-weight:900;font-size:16px;line-height:1.2}
+.pgo small{font-size:11.5px;font-weight:700;color:var(--ink-soft)}
+.prow.next .pgo{background:var(--mint);color:#fff;border-color:var(--mint);box-shadow:0 3px 0 #3f8f74}
+.prow.next .pgo small{color:#eafff6}
+.prow.run{border-color:#2fa37a;background:#E9F7F0;box-shadow:0 0 0 3px rgba(47,163,122,.3)}
+.prow.run.up{border-color:#E8A33B;background:#FDF5E6;box-shadow:0 0 0 3px rgba(232,163,59,.3)}
+.prun{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px}
+.prun .st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#2f7d63}
+.prow.run.up .prun .st{color:#9a5d00}
+.prun b{font-family:var(--disp);font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.prun button{min-height:34px;padding:0 12px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
 .tb-b{min-height:38px;padding:0 12px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
 .tb-b.sub{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .dayhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
@@ -2073,7 +2090,7 @@ const MANUAL=`## 全体
   - 暗記:その日の教科の暗記カードが開く。カードを1周終えると自動でチェックが付き、ホームに戻る。
   - スタサプ:スタサプのリンクが別のタブで開く(リンクはリンク集にあるもの)。
   - 前日の×・学校ワーク:ドリルができるまではチェックだけ。直し・休憩もチェックだけ。
-- 行をタップすると「時間の目安タイマー」が上に出て、時間が来るとやさしい音が鳴る。時間は目安で、つづけてもよい。「✓ おわった」でチェックが付く。「とめる」で止まる。大事なのは時間ではなく順番。
+- 行の右の「▶ はじめる(◯分)」ボタン(次にやる行は緑で塗られて一番目立つ)を押すと、「時間の目安タイマー」が動き出し、その作業も始まる(行の文字をタップしても同じ)。動いている間は、その行が濃い緑になり「● 計測中」と残り時間が出る。画面の上にも「● 計測中」の帯が出て、ほかの画面に移っても見える。時間が来るとやさしい音が鳴り、行と帯がオレンジの「🔔 時間です」に変わる。時間は目安で、つづけてもよい。「✓ おわった」でチェックが付く。「とめる」(上の帯)で止まり、行は「▶ はじめる」に戻る。大事なのは時間ではなく順番。
 - 全部チェックすると「今日はおわり!」と出る。
 - 日の種類ごとのやること: 通常=①前日の×15分 ②暗記15分 ③スタサプ「今週のミッション」30分 ④休憩15分 ⑤学校ワーク40分 ⑥直し20分。暗記＋直し(夜練・試合など時間が少ない日)=①前日の×15分 ②暗記(英単語か漢字)。暗記のみ=暗記15分。休み=何もなし。自宅テスト(月1回)=①自宅テスト50分 ②丸つけ10分(おうちの人) ③☆と空欄の直し20分(前日の×・暗記は無し)。①②の行をタップすると、今月の自宅テストの画面(問題を開く・結果を入れる)が開く。
 - 毎週日曜が「通常」の日(テスト前の1〜3期でない時)は、②暗記のあとに「計算10分」(計算プリント、Claudeが月1回まとめて作る。行をタップすると今週の1枚が開き、正解の数と時間を入れられる)が入り、スタサプが20分になる(1日の合計は同じ)。日曜が通常でない週は入らない(次の週へ持ち越さない)。行の番号①②…は並び順でふり直す。
@@ -2135,7 +2152,7 @@ const MANUAL=`## 全体
 
 ## 面接ネタ記録
 - 名前は「きょうのできごと」「今月のふりかえり」「香凜の面接ネタ帳」。きょうのできごとは毎日の今日のやることのいちばん最後に出る。何もなければ「なにもなし」を1回タップするだけで終わる。文字でもマイクでも一言を残せる。行にチェックを付けたあとも、同じ日にもう1つ足せる。
-- 「きょうのできごと」と「今月のふりかえり」の行ではタイマーを動かさない。右の「10秒」「5分」は目安だけで、行の□を直接押してもその場ではチェックせず、この行をタップして入力・ふりかえりの画面を開く。チェックが付くのは、きょうのできごとの「のこす」「なにもなし」と、ふりかえりの「OK・あとで・特になし」が終わったときだけ。
+- 「きょうのできごと」と「今月のふりかえり」の行ではタイマーを動かさない。右のボタンは「▶ ひらく」で、行の□を直接押してもその場ではチェックせず、この行をタップして入力・ふりかえりの画面を開く。チェックが付くのは、きょうのできごとの「のこす」「なにもなし」と、ふりかえりの「OK・あとで・特になし」が終わったときだけ。
 - 今月のふりかえりは、毎月25日から月末まで②暗記のあとに出て、その月に済むか「特になし」で終えるまで毎日出続ける。1日〜24日には出さず、月末までに済まなければその月の分は終わり、翌月25日から翌月の分が出る。
 - 話の切り出しは、前回以降のきょうのできごとのメモがあればその中から話がふくらみそうなものを提案する。メモが無ければ、前の月のカード→カードが少ない場面→季節の行事の順で1つだけ出す。「特になし」は、うれしい・くやしいことがあるか1回だけ聞いてから、ほんとうにないときだけ終える。
 - 深掘りは場面・気持ち・何がこまったか・何をしたか・結果・いま思うことを聞く。答えが10文字未満の時だけ、具体的にはどんなふうかを1回聞く。
@@ -2451,7 +2468,7 @@ function planTimerStart(iso,key,min){
  if(p.timer&&p.timer.date===iso&&p.timer.key===key&&p.timer.endsAt>Date.now())return; // 動いている最中ならそのまま
  p.timer={date:iso,key,min,endsAt:Date.now()+min*60000,fired:false};
  save("plan");planTimerRender();}
-function planTimerStop(){planInit().timer=null;save("plan");planTimerRender();}
+function planTimerStop(){planInit().timer=null;save("plan");planTimerRender();renderCurrent();}
 function planTimerDone(){
  const t=planInit().timer;if(!t)return;
  if(t.key==="neta-day"||t.key==="neta-month"){planInit().timer=null;save("plan");planTimerRender();return;}
@@ -2466,12 +2483,14 @@ function planTimerRender(){
  const info=planDayInfo(tt.date),r=info.rows.find(x=>x.key===tt.key);
  const nm=r?(r.no+" "+r.title):"";
  const left=tt.endsAt-Date.now();
+ bar.classList.toggle("up",left<=0);
  bar.innerHTML=left>0
-  ?`<span class="tb-t">⏱ ${esc(nm)}</span><b class="tb-c">${mmss(left)}</b><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`
-  :`<span class="tb-t">🔔 時間です(つづけてもOK)</span><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`;}
+  ?`<span class="tb-st"><i class="tb-dot"></i>計測中</span><span class="tb-t">${esc(nm)}</span><b class="tb-c">${mmss(left)}</b><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`
+  :`<span class="tb-st">🔔 時間です</span><span class="tb-t">${esc(nm)}(つづけてもOK)</span><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`;
+ const rc=qs("#prowCount");if(rc)rc.textContent=left>0?mmss(left):"時間です";}
 function planTick(){
  const t=D.plan&&D.plan.timer;if(!t)return;
- if(!t.fired&&Date.now()>=t.endsAt){t.fired=true;save("plan");planChime();toast("🔔 時間です。つづけても、おわってもOK");}
+ if(!t.fired&&Date.now()>=t.endsAt){t.fired=true;save("plan");planChime();toast("🔔 時間です。つづけても、おわってもOK");if(nav[nav.length-1]==="home")renderCurrent();}
  planTimerRender();}
 
 /* --- 行をタップした時の動き --- */
@@ -2524,13 +2543,21 @@ RENDER.home=function(){
    ${info.main?`<span class="chip main">メイン:${esc(info.mn)}</span>`:""}${phTxt}</div>
    ${info.rows.length?`<div class="prog">${cnt.n}/${cnt.all}</div>`:""}</div>`;
  let body;
+ const tm=D.plan.timer&&D.plan.timer.date===iso?D.plan.timer:null;
+ const noTimer=k=>k==="neta-day"||k==="neta-month";
+ const right=(r,d)=>{
+  if(d)return "";
+  if(tm&&tm.key===r.key){const left=tm.endsAt-Date.now();
+   return `<div class="prun"><span class="st">${left>0?'<i class="tb-dot"></i>計測中':"🔔"}</span><b id="prowCount">${left>0?mmss(left):"時間です"}</b><button onclick="planTimerDone()">✓ おわった</button></div>`;}
+  if(noTimer(r.key))return `<button class="pgo" onclick="planRowGo('${r.key}')">▶ ひらく</button>`;
+  return `<button class="pgo" onclick="planRowGo('${r.key}')">▶ はじめる<small>${r.min}分</small></button>`;};
  if(next)body=`<div class="prows">${info.rows.map(r=>{
-   const d=!!dn[r.key];
-   return `<div class="prow ${d?"done":""} ${r.key===next.key?"next":""}">
+   const d=!!dn[r.key],run=!d&&tm&&tm.key===r.key;
+   return `<div class="prow ${d?"done":""} ${r.key===next.key?"next":""} ${run?"run"+(tm.endsAt<=Date.now()?" up":""):""}">
     <button class="pchk" onclick="planToggle('${r.key}')" aria-label="チェック">${d?"✓":""}</button>
     <button class="pmain" onclick="planRowGo('${r.key}')"><b>${r.no} ${esc(r.title)}</b><small>${esc(r.hint)}</small></button>
-    <span class="pmin">⏱${r.min}</span></div>`;}).join("")}</div>
-   <p class="note" style="text-align:center;margin-top:10px">□ はチェック。行をタップすると始まります。時間は目安で、守るのは順番です。</p>`;
+    ${right(r,d)}</div>`;}).join("")}</div>
+   <p class="note" style="text-align:center;margin-top:10px">「▶ はじめる」を押すとタイマーが動きます(行の文字をタップしても同じ)。□ はチェック。時間は目安で、守るのは順番です。</p>`;
  else body=`<div class="prows">${info.rows.map(r=>`<div class="prow done"><span class="pchk">✓</span><div class="pmain"><b>${r.no} ${esc(r.title)}</b></div></div>`).join("")}</div>
    <div class="card" style="text-align:center;background:var(--mint-soft);border-color:var(--mint)"><div style="font-size:42px">🎉</div><h2>今日はおわり!</h2><p class="note">よくがんばりました。</p></div>`;
  const ex=examActive();let exb="";
