@@ -205,6 +205,15 @@ body.parent .chat{height:calc(100vh - var(--bar-h) - 44px)}
 .ov-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:12px;font-size:20px}
 #padModal{padding:10px}
 #padModal .ov-card{max-width:1200px;height:calc(100vh - 20px);max-height:none;display:flex;flex-direction:column}
+/* 解く画面の手書き:問題が見えるように、後ろを暗くしない小さな窓にする(見出しをつかんで移動・右下の角で大きさ変更) */
+#padModal.float{background:none;pointer-events:none;padding:0}
+#padModal.float .ov-card{position:fixed;max-width:none;padding:0 12px 10px;border:2px solid var(--ink-soft);box-shadow:0 8px 28px rgba(30,30,40,.3);pointer-events:auto;overflow:hidden}
+#padModal.float h3{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;margin:0 -12px 8px;padding:11px 56px 9px 14px;background:var(--mint-soft);font-size:15px}
+#padModal.float .ov-x{top:2px;right:4px}
+#padModal.float .padnote,#padModal:not(.float) .padmv,#padModal:not(.float) .padgrip{display:none}
+.padmv{font-size:12px;font-weight:500;color:var(--ink-soft);margin-left:8px}
+#padModal.float #padCanvas{min-height:0}
+.padgrip{position:absolute;right:0;bottom:0;width:40px;height:40px;cursor:nwse-resize;touch-action:none;display:flex;align-items:flex-end;justify-content:flex-end;padding:3px 6px;font-size:20px;line-height:1;color:var(--ink-soft);user-select:none;-webkit-user-select:none}
 #padCanvas{flex:1;min-height:260px;width:100%;border:2px solid var(--line);border-radius:14px;background:#FCFCFA;touch-action:none;display:block}
 /* 写真つきの質問:切り取り・入力欄の上の小さな写真・会話の中の写真 */
 #cropModal{padding:10px;z-index:70}
@@ -393,13 +402,25 @@ body.solving.hasTimer main{padding-top:calc(var(--bar-h) + 58px)}
 .sv-wrap{--sv-h:calc(100vh - var(--bar-h) - var(--tab-h) - 16px);display:flex;flex-direction:column;height:var(--sv-h)}
 @supports(height:100dvh){.sv-wrap{--sv-h:calc(100dvh - var(--bar-h) - var(--tab-h) - 16px - env(safe-area-inset-bottom))}}
 body.hasTimer .sv-wrap{height:calc(var(--sv-h) - 50px)}
-.sv-wrap .viewer{flex:1 1 auto;min-height:30vh;margin-bottom:6px}
+.sv-photo{flex:1 1 auto;min-height:calc(30vh + 44px);display:flex;flex-direction:column;margin-bottom:6px}
+.sv-photo .viewer{flex:1 1 auto;min-height:0;margin-bottom:0}
+/* 写真の上に書く道具(写真の外に置いて、問題をかくさない) */
+.dwbar{flex:none;display:flex;gap:6px;align-items:center;margin-bottom:6px;overflow-x:auto}
+.dwbar button{flex:none;min-height:38px;padding:3px 11px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.dwbar button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.dwbar button:disabled{opacity:.4}
+.dwbar .sep{flex:1}
+.dwsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.dwhint{position:absolute;left:8px;bottom:8px;z-index:2;pointer-events:none;background:rgba(42,42,50,.82);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
+.dwhint:empty{display:none}
+.rub input{flex:none}
+#svView.drawing{cursor:crosshair}
 .sv-side{flex:0 1 auto;max-height:60%;min-height:0;display:flex;flex-direction:column;container-type:inline-size}
 .sv-side .sv-items{flex:0 1 auto;min-height:0}
 @media(orientation:landscape) and (min-width:700px){
  .sv-wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:14px}
  .sv-wrap .sv-head{grid-column:1/3}
- .sv-wrap .viewer{grid-column:1;grid-row:2;min-height:0;margin-bottom:0}
+ .sv-photo{grid-column:1;grid-row:2;min-height:0;margin-bottom:0}
  .sv-side{grid-column:2;grid-row:2;max-height:none}}
 /* 小問が多い時、答えの欄が広ければ2列にして、スクロールしないで済むようにする */
 @container(min-width:540px){.sv-items.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
@@ -449,7 +470,8 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
  .ainp{font-size:18px;padding:5px 9px}.ainrow .atool{width:40px;font-size:19px}
  .sv-acts{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:6px}
  .sv-acts .btn.big{min-height:44px;padding:6px 18px;font-size:16px}
- .sv-wrap .viewer{min-height:34vh}}
+ .sv-photo{min-height:34vh}
+ .dwbar{gap:4px}.dwbar button{min-height:34px;padding:2px 8px;font-size:12px}}
 .sv-small{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .drhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .drhead h2{margin:0}
@@ -607,8 +629,8 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
 <div class="ov" id="padModal" onclick="if(event.target===this)closePad()">
   <div class="ov-card">
     <button class="ov-x" onclick="closePad()" aria-label="とじる">✕</button>
-    <h3>✍️ 手書きで書く</h3>
-    <div class="note" style="margin-bottom:8px">指・ペン・マウスで、下のわくに<b>大きく</b>書いてください。書けたら「読み取る」を押します。</div>
+    <h3 id="padHead">✍️ 手書きで書く<span class="padmv">ここをつかむと動かせます</span></h3>
+    <div class="note padnote" style="margin-bottom:8px">指・ペン・マウスで、下のわくに<b>大きく</b>書いてください。書けたら「読み取る」を押します。</div>
     <canvas id="padCanvas"></canvas>
     <div class="pad-acts">
       <button class="btn" id="padRead" onclick="readPad()">読み取る</button>
@@ -616,6 +638,7 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
       <button class="btn sub" onclick="closePad()">とじる</button>
       <span class="note" id="padMsg"></span>
     </div>
+    <div class="padgrip" id="padGrip" title="つかむと大きさを変えられます">◢</div>
   </div>
 </div>
 <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="photoPicked(this)">
@@ -848,6 +871,7 @@ const TITLES={home:"今日の日課",cards:"暗記カード",drill:"学校ドリ
 let nav=["home"];
 function show(){
  stopChatVoice(); // 画面を移ったら音声の会話モードは終わる
+ closePad();
  pomeSheetClose(true); // 解く画面の上に重ねたポメも閉じる
  const id=nav[nav.length-1];
  qsa(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
@@ -1136,12 +1160,44 @@ function openPad(targetId,after){padTarget=targetId;padAfter=after||null;
  const tel=document.getElementById(targetId);
  padSelStart=tel&&tel.selectionStart!=null?tel.selectionStart:(tel?tel.value.length:0);
  padSelEnd=tel&&tel.selectionEnd!=null?tel.selectionEnd:(tel?tel.value.length:0);
+ const fl=!!DS&&nav[nav.length-1]==="solve"; // 解く画面では、問題が見えるように動かせる小さな窓で出す
+ qs("#padModal").classList.toggle("float",fl);padPlace(fl);
  qs("#padModal").classList.add("open");qs("#padMsg").textContent="";
  setTimeout(()=>{const c=qs("#padCanvas");const r=c.getBoundingClientRect();
   c.width=Math.round(r.width*2);c.height=Math.round(r.height*2);
   padCtx=c.getContext("2d");padCtx.fillStyle="#FCFCFA";padCtx.fillRect(0,0,c.width,c.height);
   padCtx.strokeStyle="#2A2A32";padCtx.lineWidth=8;padCtx.lineCap="round";padCtx.lineJoin="round";
   padDirty=false;bindPad(c);},60);}
+/* --- 手書きの窓の場所と大きさ(解く画面だけ。場所はアプリを開いている間だけ覚える) --- */
+let padBox=null,padBoxFor="";
+function padPlace(fl){
+ const card=qs("#padModal .ov-card");
+ if(!fl){["left","top","width","height"].forEach(k=>card.style[k]="");return;}
+ const W=innerWidth,H=innerHeight,key=W+"x"+H;
+ if(!padBox||padBoxFor!==key){ // はじめ・画面の向きが変わった時は、写真にかからない所(横長=右下、縦長=下)
+  const land=W>H&&W>=700,w=land?Math.min(520,Math.round(W*.4)):Math.min(720,W-16),h=land?Math.min(380,Math.round(H*.5)):Math.round(H*.34);
+  padBox={x:W-w-8,y:H-h-8,w,h};padBoxFor=key;}
+ padApply();padBindMove();}
+function padApply(){
+ const b=padBox,W=innerWidth,H=innerHeight,st=qs("#padModal .ov-card").style;
+ b.w=Math.min(Math.max(b.w,260),W);b.h=Math.min(Math.max(b.h,210),H);
+ b.x=Math.min(Math.max(b.x,0),W-b.w);b.y=Math.min(Math.max(b.y,0),H-b.h);
+ st.left=b.x+"px";st.top=b.y+"px";st.width=b.w+"px";st.height=b.h+"px";}
+function padBindMove(){
+ const drag=(el,mv,end)=>{if(el._bound)return;el._bound=true;let p=null;
+  el.addEventListener("pointerdown",e=>{if(!qs("#padModal").classList.contains("float"))return;e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(_){}p={x:e.clientX,y:e.clientY,b:{...padBox}};});
+  el.addEventListener("pointermove",e=>{if(p){mv(p.b,e.clientX-p.x,e.clientY-p.y);padApply();}});
+  const up=()=>{if(p){p=null;if(end)end();}};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);};
+ drag(qs("#padHead"),(b,dx,dy)=>{padBox.x=b.x+dx;padBox.y=b.y+dy;});
+ drag(qs("#padGrip"),(b,dx,dy)=>{padBox.w=Math.min(b.w+dx,innerWidth-b.x);padBox.h=Math.min(b.h+dy,innerHeight-b.y);},padFit);}
+/** 大きさを変えた後、書いた字を残したまま書く欄を合わせ直す */
+function padFit(){
+ const c=qs("#padCanvas"),r=c.getBoundingClientRect(),nw=Math.round(r.width*2),nh=Math.round(r.height*2);
+ if(!padCtx||!nw||!nh||(nw===c.width&&nh===c.height))return;
+ const o=document.createElement("canvas");o.width=c.width;o.height=c.height;o.getContext("2d").drawImage(c,0,0);
+ c.width=nw;c.height=nh;padCtx.fillStyle="#FCFCFA";padCtx.fillRect(0,0,nw,nh);
+ const k=Math.min(1,nw/o.width,nh/o.height);padCtx.drawImage(o,0,0,o.width*k,o.height*k);
+ padCtx.strokeStyle="#2A2A32";padCtx.lineWidth=8;padCtx.lineCap="round";padCtx.lineJoin="round";}
 function bindPad(c){
  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*(c.width/r.width),(e.clientY-r.top)*(c.height/r.height)];};
  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);padDrawing=true;padDirty=true;const[x,y]=pos(e);padCtx.beginPath();padCtx.moveTo(x,y);};
@@ -2070,7 +2126,9 @@ const MANUAL=`## 全体
 - 答える欄で小問ごとに答える。選択はタップ、語句・数・英文は入力、並べかえは語をタップして並べてから完成した文を自分で書く。答えたら「こたえあわせ」。
 - 入力の欄の横の🎤=声で入れる(1回話すと止まる。英語の問題は英語で聞き取る。数学は「エックス イコール マイナス 3」→x=-3 のように記号にする)。✍️=手書きで書いて「読み取る」(Claudeが読むのでAPIキーが要る。書きまちがいは直さずにそのまま読む)。どちらも入った字は欄の中で直せる。声で入れた英語は、つづりや大文字・ピリオドが自分で書いたものではないので、確かめてから「こたえあわせ」する。
 - 判定:全角・半角と空白の違いは気にしない。英語のコンマ・?・大文字、数学の符号と単位は判定に入る。まちがえると、自分の答えと正解を上下に並べ、違う文字に色が付く。
-- 式・記述・作図(ノートに書く問題)は「答えを見る」で答えのページが出る。採点の目安を全部☑すると「○ できた」が押せる。
+- 問題の写真の上に、直接書ける。写真のすぐ上の道具から選ぶ。「✋ 動かす」=写真を動かす(はじめはこれ)。「✏️ ペン」=自由に書く(円や曲線もこれで書く)。「📏 直線」=始まりの点と終わりの点をタップすると、まっすぐな線になる(なぞって引いてもよい。ほかの直線のはしの近くは、ぴったりくっつく)。「🧽 消しゴム」=さわった線が1本ずつ消える。「↩️ もどす」=1つ前にもどす。「全部消す」も「もどす」で戻せる。書く道具を選んでいる間も、2本指(マウスはホイール)で大きさと場所を変えられる。書いたものは、次の大問に進むと消える(保存されない)。ポメには渡らない。
+- 解く画面の✍️(手書きで入れる)は、問題が見えるように小さな窓で出る。上の緑の所をつかむと動かせて、右下の角(◢)をつかむと大きさを変えられる。
+- 式・記述・作図(図の上かノートに書く問題)は「答えを見る」で答えのページが出る。採点の目安を全部☑すると「○ できた」が押せる。
 - 「🐶 ポメに聞く」(解く画面の下のボタン):画面を切り替えずに、ポメの会話がその場に重なって開く(横長の画面は右側、縦長の画面は下側。写真はうしろに見えたまま動かせる)。今の大問の写真(オレンジ枠の所)がはじめから付いていて、何も書かずに「送る」でも聞ける(写真はタップで切りなおし、✕で外せる)。ポメには教科・ページ・大問・小問ごとの正解・本人の答え(書きかけ・○×)も渡すが、考えて解く問題では正解をいきなり言わない。「✕ ドリルにもどる」で閉じると、書きかけの答えもそのまま続きから解ける。同じ大問でもう一度押すと、さっきの会話の続き。会話はポメの「💬 これまで」にも「📖 数学 p52 1」のような名前で残る(何も送らずに閉じた時は残らない)。
 - 「次へ」で次の大問へ。同じページならズームの場所だけが動く。
 - 「まだ習ってない」:授業でまだやっていない大問を飛ばす。1週間たったら、また出る。
@@ -2868,6 +2926,80 @@ function drillRecord(id,ok,a,extra){
  d.log[id].push({d:today(),ok:!!ok,a:String(a??""),...(extra||{})});
  return d.log[id].length-1;}
 
+/* --- 写真の上に書く(ペン・直線・消しゴム) ---
+ * 線は写真の上の位置で覚えるので、ズームや移動をしてもずれない。今の大問を解いている間だけ残る(次の大問で消える・保存しない)。
+ * 書く道具を選んでいる時:1本指・マウス・ペン=書く、2本指=ズームと移動。ペンを使い始めたら、指(手のひら)では書かない。 */
+const DW={tool:"move",on:null,line:null,pend:null,hover:null,base:null,pen:false};
+const DW_TOOLS=[["move","✋ 動かす"],["pen","✏️ ペン"],["line","📏 直線"],["erase","🧽 消しゴム"]];
+const dwData=()=>DS&&DS.cur?(DS.cur.draw||(DS.cur.draw={s:[],h:[]})):null;
+const dwBarHtml=()=>`<div class="dwbar" id="dwBar"></div>`;
+function dwBar(){
+ const el=qs("#dwBar"),d=dwData();if(!el||!d)return;
+ el.innerHTML=DW_TOOLS.map(([t,n])=>`<button class="${DW.tool===t?"on":""}" onclick="dwTool('${t}')">${n}</button>`).join("")+
+  `<span class="sep"></span><button onclick="dwUndo()" ${d.h.length||DW.pend?"":"disabled"}>↩️ もどす</button><button onclick="dwClear()" ${d.s.length?"":"disabled"}>全部消す</button>`;
+ const v=qs("#svView");if(v)v.classList.toggle("drawing",DW.tool!=="move");}
+function dwReset(){DW.on=DW.line=DW.pend=DW.hover=DW.base=null;}
+function dwTool(t){dwReset();DW.tool=t;dwBar();dwRender();}
+function dwPush(next){const d=dwData();d.h.push(d.s);if(d.h.length>60)d.h.shift();d.s=next;}
+function dwUndo(){const d=dwData();if(!d)return;if(DW.pend)dwReset();else if(d.h.length)d.s=d.h.pop();dwBar();dwRender();}
+function dwClear(){const d=dwData();if(!d||!d.s.length)return;dwReset();dwPush([]);dwBar();dwRender();}
+function dwPos(e){const el=qs("#svView"),st=VW.svView,rc=el.getBoundingClientRect();return [(e.clientX-rc.left-el.clientLeft-st.tx)/st.s,(e.clientY-rc.top-el.clientTop-st.ty)/st.s];}
+/** 直線の点は、近くにある直線のはしにぴったり付ける(三角形などを閉じやすくする) */
+function dwSnap(p){
+ let best=p,m=12/VW.svView.s;
+ dwData().s.forEach(k=>{if(k.t==="l")k.d.forEach(q=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<m){m=l;best=q;}});});
+ return best;}
+function dwSegDist(p,a,b){const x=b[0]-a[0],y=b[1]-a[1],L=x*x+y*y,t=L?Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/L)):0;return Math.hypot(p[0]-a[0]-t*x,p[1]-a[1]-t*y);}
+function dwErase(p){
+ const d=dwData(),r=12/VW.svView.s,hit=k=>k.d.some((q,i)=>dwSegDist(p,k.d[Math.max(0,i-1)],q)<r),left=d.s.filter(k=>!hit(k));
+ if(left.length===d.s.length)return;
+ if(!DW.base){DW.base=true;dwPush(left);}else d.s=left;}
+/** true を返したら、写真を動かす処理はしない */
+function dwDown(e,pts){
+ const st=VW.svView,d=dwData();if(!d||!st||!st.iw)return false;
+ const pen=e.pointerType==="pen";
+ if(pen){DW.pen=true;pts.clear();}
+ else if(e.pointerType==="touch"&&DW.pen){return DW.on!=null;} // ペンで書いている間の手のひらは無視。ペンを使う人の指は写真を動かす
+ else if(e.pointerType==="mouse"&&e.button!==0)return false;
+ if(pts.size){dwCancel();return false;} // 2本目の指=ズーム・移動に切り替え
+ pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ try{qs("#svView").setPointerCapture(e.pointerId);}catch(_){}
+ const p=dwPos(e);DW.on=e.pointerId;DW.base=null;
+ if(DW.tool==="pen")DW.line={t:"p",d:[p]};
+ else if(DW.tool==="line"){const q=dwSnap(p);DW.line={t:"l",d:[DW.pend||q,q],from:[e.clientX,e.clientY],moved:false,second:!!DW.pend};}
+ else dwErase(p);
+ dwRender();return true;}
+function dwMove(e){
+ if(DW.on==null){ // 直線の1つ目の点を置いた後、マウスを動かすと線の見本が付いてくる
+  if(DW.tool==="line"&&DW.pend&&e.pointerType!=="touch"&&!e.buttons){DW.hover=dwSnap(dwPos(e));dwRender();}
+  return false;}
+ if(e.pointerId!==DW.on)return false;
+ if(DW.tool==="pen"){(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]).forEach(v=>DW.line.d.push(dwPos(v)));}
+ else if(DW.tool==="line"){const L=DW.line;if(Math.hypot(e.clientX-L.from[0],e.clientY-L.from[1])>8)L.moved=true;if(L.moved||L.second)L.d[1]=dwSnap(dwPos(e));}
+ else dwErase(dwPos(e));
+ dwRender();return true;}
+function dwUp(e){
+ if(DW.on==null||e.pointerId!==DW.on)return;
+ if(e.type==="pointercancel"){dwCancel();return;}
+ const L=DW.line,d=dwData();DW.on=null;DW.line=null;DW.hover=null;DW.base=null;
+ if(L&&d){
+  if(L.t==="p")dwPush(d.s.concat({t:"p",d:L.d}));
+  else if(!L.second&&!L.moved)DW.pend=L.d[0]; // 1つ目の点を置いた。次のタップで線になる
+  else{DW.pend=null;if(Math.hypot(L.d[0][0]-L.d[1][0],L.d[0][1]-L.d[1][1])>2)dwPush(d.s.concat({t:"l",d:L.d}));}}
+ dwBar();dwRender();}
+function dwCancel(){DW.on=null;DW.line=null;DW.base=null;dwRender();}
+function dwRender(){
+ const el=qs("#svView"),st=VW.svView,d=dwData();if(!el||!st||!st.iw||!d)return;
+ let g=el.querySelector(".dwsvg");
+ if(!g){g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("class","dwsvg");el.querySelector(".vwrap").appendChild(g);}
+ g.setAttribute("width",st.iw);g.setAttribute("height",st.ih);
+ const w=(st.iw*0.0024).toFixed(2),f=n=>n.toFixed(1);
+ const path=k=>{const a=k.d.length>1?k.d:[k.d[0],k.d[0]];return `<path d="M${a.map(p=>f(p[0])+" "+f(p[1])).join("L")}"/>`;};
+ const all=d.s.concat(DW.line&&(DW.line.t==="p"||DW.line.moved||DW.line.second)?[DW.line]:[]),pt=DW.pend||(DW.line&&DW.line.t==="l"?DW.line.d[0]:null);
+ g.innerHTML=`<g fill="none" stroke="#1F5FD0" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${all.map(path).join("")}${DW.pend&&DW.hover&&!DW.line?`<g opacity=".5">${path({d:[DW.pend,DW.hover]})}</g>`:""}</g>${pt?`<circle cx="${f(pt[0])}" cy="${f(pt[1])}" r="${f(6/st.s)}" fill="#1F5FD0"/>`:""}`;
+ let h=el.querySelector(".dwhint");if(!h){h=document.createElement("div");h.className="dwhint";el.appendChild(h);}
+ h.textContent=DW.tool==="line"?(DW.pend?"線の終わりの点をタップ":"線の始まりの点をタップ(なぞって引いてもOK)"):"";}
+
 /* --- 写真の表示(丸ごと出して、大問の位置にズーム。指でピンチ・ドラッグ) --- */
 const IMGC=new Map();
 async function drillImg(key){
@@ -2875,8 +3007,8 @@ async function drillImg(key){
  let v=null;try{v=await dbGet("pages",key);}catch(e){}
  IMGC.set(key,v||null);return v||null;}
 const VW={};
-const viewerHtml=(id,h)=>`<div class="viewer" id="${id}" style="height:${h}"><div class="vwrap"><img alt=""><div class="vframe"></div></div>
- <div class="vbtns"><button onclick="vZoomBtn('${id}',1.3)">＋</button><button onclick="vZoomBtn('${id}',1/1.3)">－</button><button onclick="vFit('${id}')">ページ全体</button><button onclick="vFocus('${id}')">問題へ</button></div><div class="vload">写真を読み込み中…</div></div>`;
+const viewerHtml=(id,h)=>`${id==="svView"?`<div class="sv-photo">${dwBarHtml()}`:""}<div class="viewer" id="${id}" style="height:${h}"><div class="vwrap"><img alt=""><div class="vframe"></div></div>
+ <div class="vbtns"><button onclick="vZoomBtn('${id}',1.3)">＋</button><button onclick="vZoomBtn('${id}',1/1.3)">－</button><button onclick="vFit('${id}')">ページ全体</button><button onclick="vFocus('${id}')">問題へ</button></div><div class="vload">写真を読み込み中…</div></div>${id==="svView"?"</div>":""}`; // 問題の写真だけ、上に書く道具が付く
 async function viewerSet(id,key,region){
  const el=qs("#"+id);if(!el)return;
  const st=VW[id]={key,region:region||null,s:1,tx:0,ty:0,iw:0,ih:0};
@@ -2892,6 +3024,7 @@ async function viewerSet(id,key,region){
 function viewerRegion(id,region){const st=VW[id];if(!st)return;st.region=region||null;vFrame(id);vFocus(id);}
 function vFrame(id){
  const el=qs("#"+id),st=VW[id];if(!el||!st)return;
+ if(id==="svView")dwRender();
  const f=el.querySelector(".vframe"),r=st.region;
  if(!r||!st.iw){f.style.display="none";return;}
  Object.assign(f.style,{display:"block",left:r.x*st.iw+"px",top:r.y*st.ih+"px",width:r.w*st.iw+"px",height:r.h*st.ih+"px"});}
@@ -2917,12 +3050,14 @@ function viewerBind(el){
  if(el._bound)return;el._bound=true;
  const pts=new Map();
  el.addEventListener("pointerdown",e=>{if(e.target.closest(".vbtns"))return;e.preventDefault(); // 文字の選択やドラッグが始まって、つかめなくなるのを防ぐ
+  if(el.id==="svView"&&DW.tool!=="move"&&dwDown(e,pts))return;
   try{el.setPointerCapture(e.pointerId);}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});el.classList.add("grabbing");});
  el.addEventListener("dragstart",e=>e.preventDefault());
  // 枠の大きさが変わったら(画面の向き・答えの欄の高さが変わった時)、自分で動かしていなければ問題に合わせ直す
  if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h||(w===rw&&h===rh))return;rw=w;rh=h;
   const st=VW[el.id];if(!st||!st.iw)return;if(st.hand)vApply(el.id);else vFocus(el.id);}).observe(el);}
  el.addEventListener("pointermove",e=>{
+  if(el.id==="svView"&&dwMove(e))return;
   if(!pts.has(e.pointerId))return;const st=VW[el.id];if(!st)return;st.hand=true;
   const prev=pts.get(e.pointerId),cur={x:e.clientX,y:e.clientY};
   if(pts.size===1){st.tx+=cur.x-prev.x;st.ty+=cur.y-prev.y;}
@@ -2930,7 +3065,7 @@ function viewerBind(el){
    const d0=Math.hypot(prev.x-o.x,prev.y-o.y),d1=Math.hypot(cur.x-o.x,cur.y-o.y),rc=el.getBoundingClientRect();
    if(d0>0)vZoomAt(st,(cur.x+o.x)/2-rc.left,(cur.y+o.y)/2-rc.top,d1/d0);}
   pts.set(e.pointerId,cur);vApply(el.id);});
- const up=e=>{pts.delete(e.pointerId);if(!pts.size)el.classList.remove("grabbing");};
+ const up=e=>{if(el.id==="svView")dwUp(e);pts.delete(e.pointerId);if(!pts.size)el.classList.remove("grabbing");};
  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);
  el.addEventListener("wheel",e=>{const st=VW[el.id];if(!st)return;e.preventDefault();st.hand=true;const rc=el.getBoundingClientRect();vZoomAt(st,e.clientX-rc.left,e.clientY-rc.top,e.deltaY<0?1.15:1/1.15);vApply(el.id);},{passive:false});}
 
@@ -2991,6 +3126,7 @@ function solveDraw(){
  if(!B){DS.i++;if(DS.i<DS.q.length){drillPrep();solveDraw();}else RENDER.solve();return;}
  const key=B.bk+"|q|"+B.page;
  qs("#svHead").innerHTML=`<b>${esc(subLabel(B.sub))}</b>${B.bl.unit?"｜"+esc(B.bl.unit):""}　${esc(B.book.workbook)} p${B.page} ${esc(B.bl.no||"")}<span class="grow"></span><span class="svpos">${DS.i+1}/${DS.q.length}</span>`;
+ closePad();dwReset();dwBar();
  if(VW.svView&&VW.svView.key===key)viewerRegion("svView",B.bl.region);else viewerSet("svView",key,B.bl.region);
  drawItems();}
 function itemInputHtml(it,k){
@@ -2998,10 +3134,10 @@ function itemInputHtml(it,k){
  if(c.judged[k])return "";
  if(it.type==="choice")return `<div class="chs">${(it.choices||[]).map(ch=>`<button class="chb ${v===ch?"on":""}" onclick="drillChoose(${k},'${esc(ch).replace(/'/g,"")}')">${esc(ch)}</button>`).join("")}</div>`;
  if(it.type==="self"){
-  if(!c.show[k])return `<div class="note">ノートに書いたら →</div><button class="btn sub" onclick="drillShowAns(${k})">答えを見る</button>`;
+  if(!c.show[k])return `<div class="note">図の上かノートに書いたら →</div><button class="btn sub" onclick="drillShowAns(${k})">答えを見る</button>`;
   const rub=it.rubric||[],all=rub.every((_,j)=>c.rub[k+"_"+j]);
   return `${viewerHtml("av_"+k,"30vh")}<div class="ansline">答え:${esc(it.answer||"")}</div>
-   ${rub.length?`<div class="rubs">${rub.map((r,j)=>`<label class="rub"><input type="checkbox" ${c.rub[k+"_"+j]?"checked":""} onchange="drillRub(${k},${j},this.checked)"> ${esc(r)}</label>`).join("")}</div>`:""}
+   ${rub.length?`<div class="rubs">${rub.map((r,j)=>`<label class="rub"><input type="checkbox" ${c.rub[k+"_"+j]?"checked":""} onchange="drillRub(${k},${j},this.checked)"> ${esc(r)}${/^コンパス/.test(r)?`<small>(画面に書いた時は、書き方の順番が合っていればOK)</small>`:""}</label>`).join("")}</div>`:""}
    <div class="btnrow"><button class="btn ok" ${all?"":"disabled"} onclick="drillSelf(${k},true)">○ できた</button><button class="btn sub" onclick="drillSelf(${k},false)">× まちがえた</button></div>
    ${rub.length&&!all?`<p class="note">ぜんぶ☑すると ○ が押せます</p>`:""}`;}
  const att=`autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"`;
@@ -3056,13 +3192,14 @@ function drillOrd(k,j,add){
  const o=DS.cur.order[k];const inp=qs("#inp_"+k);if(inp)DS.cur.ans[k]=inp.value;
  if(add)o.built.push(o.pool.splice(j,1)[0]);else o.pool.push(o.built.splice(j,1)[0]);
  drawItems();}
-function drillShowAns(k){DS.cur.show[k]=true;drawItems();}
+function drillShowAns(k){DS.cur.show[k]=true;drawItems();vFocus("svView");} // 自分の書いた図の全体と、答えの写真を見くらべられるように戻す
 function drillRub(k,j,on){DS.cur.rub[k+"_"+j]=on;drawItems();}
 function drillMark(it,k,ok,a){
  const c=DS.cur;c.judged[k]=true;c.ok[k]=ok;
  if(!c.reported)c.rec.push({id:it.id,i:drillRecord(it.id,ok,a)});
  if(ok)DS.ok++;else DS.ng++;}
 function drillJudge(){
+ closePad();
  const c=DS.cur;
  drillItemsNow().forEach((it,k)=>{
   if(it.type==="self"||c.judged[k])return;
@@ -3077,7 +3214,7 @@ function drillQuit(){DS.q.length=DS.i;RENDER.solve();}
  * 解く画面の上にポメの会話を重ねて開く(画面は切り替えない。写真はうしろに見えたまま)。
  * 今の大問の写真(オレンジ枠の所)を切り取って添付ずみにし、教科・ページ・小問・正解・本人の答えをポメに渡す。
  * 同じ大問でもう一度開くと、さっきの会話の続きになる。「ドリルにもどる」で閉じると、答えの途中もそのまま。 */
-const DRILL_TYPE_JA={choice:"選択",word:"語句を書く",number:"数・式を書く",sentence:"文を書く",order:"並べかえ",self:"ノートに書いて自己判定"};
+const DRILL_TYPE_JA={choice:"選択",word:"語句を書く",number:"数・式を書く",sentence:"文を書く",order:"並べかえ",self:"図の上かノートに書いて自己判定"};
 function drillPomeCtx(){
  const X=drillIndex(),e=drillEntry(),B=X.block[e.bid],c=DS.cur;
  const its=drillItemsNow().map((it,k)=>{
@@ -3094,6 +3231,7 @@ ${its.join("\n")}
 - 写真に写っていても、聞かれていない小問の答えは言わない。`;}
 async function drillAskPome(){
  if(!DS||!drillEntry())return;
+ closePad();
  const X=drillIndex(),e=drillEntry(),B=X.block[e.bid];if(!B)return;
  const label=subLabel(B.sub)+" p"+B.page+" "+(B.bl.no||""),a=chatsOf("pome");
  let c=a[0];
