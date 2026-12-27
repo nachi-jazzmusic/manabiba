@@ -476,6 +476,10 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
  .sv-acts .btn.big{min-height:44px;padding:6px 18px;font-size:16px}
  .sv-photo{min-height:34vh}
  .dwbar{gap:4px}.dwbar button{min-height:34px;padding:2px 8px;font-size:12px}}
+.sv-blank{text-align:center;font-size:15px}
+.sv-blank small{display:block;color:var(--ink-soft)}
+.sv-left{background:var(--mint-soft);border:1.5px solid var(--mint);border-radius:12px;padding:10px 14px;margin:8px auto;max-width:420px;font-size:14px}
+.sv-left b{font-size:17px}
 .sv-small{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .drhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .drhead h2{margin:0}
@@ -508,6 +512,30 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
 .chap .cn{flex:1;min-width:0}
 .chap .cp{font-size:12px;padding:1px 9px;border-radius:99px;border:1.5px solid var(--line);color:var(--ink-soft)}
 .chap .cp.all{background:var(--mint-soft);border-color:var(--mint);color:var(--ink)}
+/* 学校ドリル:上の2択(×の解き直し/ワークを進める)と、選んでいる状態が分かるチップ。黒いボタンは「はじめる」の1つだけ */
+.dmode{display:flex;gap:8px;margin:0 0 12px}
+.dmode button{flex:1;padding:12px 6px;border-radius:14px;border:2px solid var(--line);background:#fff;font-family:var(--disp);font-weight:900;font-size:16px;color:var(--ink-soft)}
+.dmode button.on{background:var(--mint-soft);border-color:var(--mint);color:var(--ink)}
+.dq{font-size:13px;font-weight:700;color:var(--ink-soft);margin:4px 0 4px}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.dchips button{padding:7px 13px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--ink)}
+.dchips button small{font-weight:500;color:var(--ink-soft);margin-left:4px}
+.dchips button.on{background:var(--blue-soft);border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.dchips button.on::before{content:"✓ "}
+.dchips button:disabled{opacity:.45}
+.dprog{font-size:12px;color:var(--ink-soft);font-weight:500}
+.dpick{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0 0 4px}
+.dpick input{width:20px;height:20px}
+.pgc.sel{outline:3px solid var(--blue);outline-offset:1px}
+.pgc.sel::before{content:"✓"}
+.chap .cgo,.unit h3 .cgo{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1.5px solid var(--mint);background:var(--mint-soft);color:var(--ink);white-space:nowrap}
+.unit h3 .cgo{margin-left:6px;padding:1px 8px}
+.chap summary{flex-wrap:wrap}
+.chap .cn{min-width:6em}
+.dpick{flex-wrap:wrap}
+@media(max-width:560px){.chap summary .cgo{order:9;flex-basis:100%;text-align:center;padding:6px 10px;font-size:13px}}
+.dpickbar{position:fixed;left:0;right:0;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 10px);z-index:15;padding:0 16px;display:flex;justify-content:center;pointer-events:none}
+.dpickbar .btn{pointer-events:auto;width:100%;max-width:788px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .chap .cx{font-size:12px;padding:1px 9px;border-radius:99px;background:var(--red-soft);border:1.5px solid var(--red)}
 .chap[open] summary{border-bottom:1px solid var(--line);margin-bottom:2px}
 @media(max-width:560px){.unit.dr{grid-template-columns:1fr}}
@@ -2121,13 +2149,15 @@ const MANUAL=`## 全体
 - 左上の「←」は1つ前の画面に戻る。
 - スマホで開くと、ホームではなく「ポメ」の画面から始まる(スマホではポメだけを使うため)。下のボタンで、ほかの画面にも行ける。パソコン・タブレットはホームから始まる。
 - データはこのパソコンのブラウザの中だけに保存される。別のブラウザで開くと別のデータになる。
-- ホームの「今日の日課」の中のドリルの行(前日の×など)をタップすると、「学校ドリル」の画面が開く。解き終わったら、ホームにもどって□を自分でタップしてチェックを付ける(自動のチェックはまだ無い)。
+- ホームの「今日の日課」の中のドリルの行(×の解き直しなど)をタップすると、「学校ドリル」の画面が開く(「×の解き直し」の行なら×の解き直し、「学校ワーク」などの行ならワークを進める、を選んだ状態で開く)。解き終わったら、ホームにもどって□を自分でタップしてチェックを付ける(タイマーの時間でおわった時だけ、自動でチェックが付く)。
 - 保護者モードの最初の画面は、「見るだけ」「設定する」「取り込む」「相談する」の4種類のラベルが付いた一覧になっている。各項目に「何のためか」と「いつやるか」が書いてある。パソコンでは横3列で、グループごとに1段に並ぶ(スマホは1列)。ラベルの意味の説明は、一番上に折りたたんである。各画面の一番上にも、同じ種類のラベルと1行の説明が出る。
 
 ## 学校ドリル(香凜さん)
 - 学校ワークのページの写真がそのまま出て、今の大問に自動でズームし、オレンジの枠が付く。指でピンチ・ドラッグ(パソコンはマウスでつかむ)すると動かせる。「＋」「－」で大きく・小さく。「ページ全体」でページ全部、「問題へ」で大問に戻る。
 - 横長の画面(パソコン・タブレット横向き)では左に写真、右に答える欄。縦長の画面(スマホ・タブレット縦向き)では上に写真、下に答える欄。写真は空いている高さいっぱいに大きく出て、答える欄はなるべくスクロールしないで済むように詰めてある(小問が6つ以上で欄が広い時は2列)。画面の向きを変えると、自動で問題に合わせ直す(自分で動かした後は、そのまま)。
-- 答える欄で小問ごとに答える。選択はタップ、語句・数・英文は入力、並べかえは語をタップして並べてから完成した文を自分で書く。答えたら「こたえあわせ」。
+- 答える欄で小問ごとに答える。選択はタップ、語句・数・英文は入力、並べかえは語をタップして並べてから完成した文を自分で書く。答えたら「こたえあわせ」。空欄があると「空欄が◯つあります」と出て、「もどって書く」か「わからない(空欄は×にして答え合わせ)」を選ぶ。
+- 時間が来たら:ホームの日課からドリルを始めて時間が来ると、音が鳴って上の帯が「この問題でおわり」になる。今の大問を終えて「次へ」を押すと、次の大問のかわりに「時間です。ここでおわり!」の画面が出る。「おわる」を押すと日課のその行にチェックが付いてホームにもどる。「あと5分だけ」は1回だけ使える(5分たつと、その大問でおわる)。解いている最中に急に止まることはない。日課から始めずに(下のボタンから)開いた時は、タイマーが無いので止まらない。
+- 途中でおわった時:「こたえあわせ」をした問題は記録され、まだの問題はなくならずに残る。終わりの画面に「のこり◯問」と、次にどこから出るかが出る。大問の途中で「こたえあわせ」を押さずに「おわる」と、その大問に書いた答えは残らない。
 - 入力の欄の横の🎤=声で入れる(1回話すと止まる。英語の問題は英語で聞き取る。数学は「エックス イコール マイナス 3」→x=-3 のように記号にする)。✍️=手書きで書いて「読み取る」(Claudeが読むのでAPIキーが要る。書きまちがいは直さずにそのまま読む)。どちらも入った字は欄の中で直せる。声で入れた英語は、つづりや大文字・ピリオドが自分で書いたものではないので、確かめてから「こたえあわせ」する。
 - 判定:全角・半角、空白、「、」「,」「・」「/」、最後の「。」の違いは気にしない。英語の文を全部書く問題の . , ? と、英語の大文字、数学の符号と単位は判定に入る。
 - 英語の穴うめで空欄が2語以上の時は、1語ずつのマスが出る。空いている所の語だけを左から1マスに1語ずつ書く。「…」は、間に印刷された語がある所。スペースかEnterで次のマスへ進む。文を全部書く問題は、欄に「文をぜんぶ書く」と出る。
@@ -2139,7 +2169,9 @@ const MANUAL=`## 全体
 - 「次へ」で次の大問へ。同じページならズームの場所だけが動く。
 - 「まだ習ってない」:授業でまだやっていない大問を飛ばす。1週間たったら、また出る。
 - 「この問題おかしい」:写真の位置ずれ・正解のまちがいなどを、お母さんに知らせる。その問題は×にならず、直すまで出ない。
-- 画面:上の「🔁 ×の解き直し」=前の日までの×を、教科をまたいで古い順に出す(×だった小問だけ)。そのすぐ下の「教科ごとに:」のボタン(「🔁 数学の×(5問)」など。×が0問の教科は押せない灰色で出る)を押すと、その教科の×だけを古い順に解き直せる。×は、ふだんは解いた次の日から出る(今日の×は今日は出ない)。今日の×がある時だけ「今日の×(◯問)も入れる」のチェックが出て、チェックすると今日の×も解き直し(全教科・教科ごと)に入る(テストの前の日など用。アプリを開き直すと外れる)。前の日の×がある時は、×の解き直しボタンの上に「ぜんぶの×/📅 12/7(月)の×だけ」の切り替えが出る。「◯/◯の×だけ」を押すと、上の大きいボタンも教科ごとのボタンも、その日に×だった問題だけになる(前の日=今日より前で×があるいちばん新しい日。土日などで勉強しなかった日はとばすので、月曜なら金曜の×になることもある。アプリを開き直すと「ぜんぶ」にもどる)。教科ごとの「▶ つづきから」=まだ解いていない問題をページ順に10大問まで。ページの札(p52など)をタップすると、○だった問題も含めてそのページを最初から全部解ける(○だった問題をもう一度やりたい時はこれ。今日×だった問題だけは、あしたまで出さない)。札の色:緑=ぜんぶ解いた、赤=×がのこっている、点線=まだ。
+- 画面:いちばん上で「🔁 ×の解き直し」か「📖 ワークを進める」かを先に選ぶ(選んでいる方が緑。はじめは×があれば×の解き直し。テスト期間は、その上に「📝 ◯◯の範囲/ぜんぶ」の切り替えがあり、両方に効く)。黒いボタンは「はじめる」「次の1ページ」の1つだけ。
+- ×の解き直し:「どの教科?」(全教科/数学/英語…。それぞれの×の問題数付き。0問の教科は押せない)を、チップ(選んでいる方に✓と青い色)で選んでから、下の黒い「▶ はじめる」を押す。前の日までの×を古い順に、×だった小問だけ、1回10問ずつ出す。1日10問でよく、のこりは次の日に古い順で出る(前の日の×だけを選ぶ切り替えは、古い×がたまるのでやめた)。もっとやる時は、終わりの画面の「🔁 もう10問」で続きができる。×は、ふだんは解いた次の日から出る(今日の×は今日は出ない)。今日の×がある時だけ「今日の×(◯問)も入れる」のチェックが出て、チェックすると今日の×も入る(テストの前の日など用)。選んだ教科・チェックは、アプリを開き直すと元にもどる。
+- ワークを進める:教科タブで教科を選ぶ。黒い「▶ つづきから:次の1ページ p38(12問)」=まだ解いていない問題が残っている、いちばん前のページの、まだの問題だけを出す(先のページを飛ばして解いても、前の残りから出る)。終わりの画面の「▶ 次の1ページ」で続けられる。右上の「進み ◯/◯問」は、1回でも解いた問題の数。ページの札(p52など)をタップすると、○だった問題も含めてそのページを最初から全部解ける(○だった問題をもう一度やりたい時はこれ。今日×だった問題だけは、あしたまで出さない)。まだ解いていない問題が残っている、とちゅうのページなら、「のこりだけ(◯問)」か「最初からぜんぶ(◯問)」かを選べる。章の見出しの「▶ この単元をぜんぶ(6ページ・52問)」で、その章のページを続けて全部解ける(札をタップした時と同じルール)。「まとめてえらぶ」にチェックすると、札をタップしても始まらず✓が付き、下に「▶ えらんだ2ページを解く」が出る。解き始めると「まとめてえらぶ」は自動で外れる。まとめて解いても記録は1問ずつ付くので、札の色はふつうどおり変わる。札の色:緑=ぜんぶ解いた、赤=×がのこっている、点線=まだ。
 - ページの札は、ワークの目次(保護者が入れたもの)の単元ごとに1行ずつ並ぶ。左に単元名、右にそのページ。目次が入っていないワークは、問題に書いてある単元名でまとめる。
 - 画面の上の教科タブ(数学・英語…)で、教科を1つずつ切り替えて見る。目次に「確認テスト ◯◯」の項目があるワークは、その項目を章の終わりとみなして、単元を「章」ごとにまとめる(章の見出しは確認テストの名前、右に「解いたページ/全ページ」と×の数)。章はタップで開閉でき、はじめは「まだ終わっていない最初の章」と「×がある章」だけ開いている(手で開閉したらそれを優先。画面を開き直すと元にもどる)。確認テストの項目が無いワークは、章に分けず今まで通り一列。
 - 教科タブには保健体育も含まれる。保健体育のワークも、ほかの教科と同じように取り込み、ページの札から解く。
@@ -2163,7 +2195,7 @@ const MANUAL=`## 全体
 - 保護者モード→テスト範囲・提出物 で入れる。手順:①学校のテスト範囲表を撮る ②Claudeのプロジェクト「まなびば変換」で新しいチャットを開き、写真と「📋 Claudeに送る文をコピー」でコピーした文を送る ③Claudeの返事をコピーして貼り、「取り込む」。
 - 取り込むと、テストの日はカレンダーにも入る(すでにある日はそのまま)。新しく入れると前のテストと入れ替わる(同じ教科・同じ名前の提出物のチェックは引き継ぐ)。「いまのテスト範囲を消す」で消せる(カレンダーのテスト日は残る)。
 - 香凜さんは、ホームの上の「📝 テスト範囲・提出物」(テストが終わるまで出る)から開く。教科ごとの範囲と、提出物の一覧が出る。提出物は終わったら □ をタップしてチェック(もう一度で外れる)。締切まで2日以内で終わっていないものは赤字。提出日が書いていない提出物は「テストの日に提出」として扱う。
-- 日ごとの予定:Claudeと相談して作った「日ごとの勉強予定」も、テスト範囲と同じ貼る欄から入れられる(テスト範囲のデータの中に sched として入れる。日ごとの予定だけを貼って、あとから入れ替えることもできる)。入れると、テストが終わるまでの間、その日がある日は、ホームの日課の③以降(スタサプ・学校ワークなど)が、その日の予定に入れ替わる(①前日の×と②暗記は同じ)。予定がある日は、日の種類にかかわらず予定を出す(夜練・試合の「暗記＋直し」「暗記のみ」の日も、帰ってからの時間の予定を入れておけば出る。「休み」の日は通常として扱う)。予定が無い日は、いつもの日課のまま。入れた予定は、テスト範囲の画面の「📅 日ごとの予定」の表で見られる(1日1行。教科とページだけを出し、直し・休憩は省略。今日の行に色、終わった日は「✓ 済み」、過ぎたのに終わっていない日は赤で「のこり◯」。済みかどうかは、ホームの日課の□のチェックで決まる。表の各行の左の□をタップすると、その日の予定(③以降)をまとめてチェック/はずせる)。
+- 日ごとの予定:Claudeと相談して作った「日ごとの勉強予定」も、テスト範囲と同じ貼る欄から入れられる(テスト範囲のデータの中に sched として入れる。日ごとの予定だけを貼って、あとから入れ替えることもできる)。入れると、テストが終わるまでの間、その日がある日は、ホームの日課の③以降(スタサプ・学校ワークなど)が、その日の予定に入れ替わる(①×の解き直しと②暗記は同じ)。予定がある日は、日の種類にかかわらず予定を出す(夜練・試合の「暗記＋直し」「暗記のみ」の日も、帰ってからの時間の予定を入れておけば出る。「休み」の日は通常として扱う)。予定が無い日は、いつもの日課のまま。入れた予定は、テスト範囲の画面の「📅 日ごとの予定」の表で見られる(1日1行。教科とページだけを出し、直し・休憩は省略。今日の行に色、終わった日は「✓ 済み」、過ぎたのに終わっていない日は赤で「のこり◯」。済みかどうかは、ホームの日課の□のチェックで決まる。表の各行の左の□をタップすると、その日の予定(③以降)をまとめてチェック/はずせる)。
 - 作戦:テスト範囲のデータの中に strategy(目標・進め方・教科ごとの重点・毎回のルール)を入れると、テスト範囲の画面の一番上(テスト名の下)に出る。教科ごとの重点は「テストの出方・ワークの中身・だから、こうやる・気をつけること」を見出し付きで表示する。古い形式の1行(text)も表示できる。ポメ・親ポメにも渡すので、聞かれたら作戦に沿って答える。作戦だけを貼って入れ替えることもできる。パソコンでは、テスト範囲の画面を横に広く使い、日ごとの予定(左)と提出物・範囲(右)を2列に並べる(スマホは1列)。
 - 範囲表に書いてあるワークのページは、学校ドリルで使う(テストが終わるまで、範囲のページだけを出す)。社会(地理・歴史が分かれていない)は、地理と歴史の両方のワークに当てはめる。ワークのページが書いていない教科は、絞らずに全部出す。
 - 範囲を入れ直したい・直したい時は、Claudeに直してもらって取り込み直す(画面で1件ずつ直す機能は無い)。
@@ -2173,10 +2205,10 @@ const MANUAL=`## 全体
 - 行の左の四角(□)をタップするとチェックが付く(もう一度で外れる)。行の文字の部分をタップすると、その作業が始まる:
   - 暗記:その日の教科の暗記カードが開く。カードを1周終えると自動でチェックが付き、ホームに戻る。
   - スタサプ:スタサプのリンクが別のタブで開く(リンクはリンク集にあるもの)。
-  - 前日の×・学校ワーク:ドリルができるまではチェックだけ。直し・休憩もチェックだけ。
-- 行の右の「▶ はじめる(◯分)」ボタン(次にやる行は緑で塗られて一番目立つ)を押すと、「時間の目安タイマー」が動き出し、その作業も始まる(行の文字をタップしても同じ)。動いている間は、その行が濃い緑になり「● 計測中」と残り時間が出る。画面の上にも「● 計測中」の帯が出て、ほかの画面に移っても見える。時間が来るとやさしい音が鳴り、行と帯がオレンジの「🔔 時間です」に変わる。時間は目安で、つづけてもよい。「✓ おわった」でチェックが付く。「とめる」(上の帯)で止まり、行は「▶ はじめる」に戻る。大事なのは時間ではなく順番。
+  - ×の解き直し・学校ワーク:学校ドリルの画面が開く。直し・休憩はチェックだけ。
+- 行の右の「▶ はじめる(◯分)」ボタン(次にやる行は緑で塗られて一番目立つ)を押すと、「時間の目安タイマー」が動き出し、その作業も始まる(行の文字をタップしても同じ)。動いている間は、その行が濃い緑になり「● 計測中」と残り時間が出る。画面の上にも「● 計測中」の帯が出て、ほかの画面に移っても見える。時間が来るとやさしい音が鳴り、行と帯がオレンジの「🔔 時間です」に変わる。時間が来たら、きりのいい所でおわりにする(学校ドリルは今の大問でおわり)。「✓ おわった」でチェックが付く。「とめる」(上の帯)で止まり、行は「▶ はじめる」に戻る。
 - 全部チェックすると「今日はおわり!」と出る。
-- 日の種類ごとのやること: 通常=①前日の×15分 ②暗記15分 ③スタサプ「今週のミッション」30分 ④休憩15分 ⑤学校ワーク40分 ⑥直し20分。暗記＋直し(夜練・試合など時間が少ない日)=①前日の×15分 ②暗記(英単語か漢字)。暗記のみ=暗記15分。休み=何もなし。自宅テスト(月1回)=①自宅テスト50分 ②丸つけ10分(おうちの人) ③☆と空欄の直し20分(前日の×・暗記は無し)。①②の行をタップすると、今月の自宅テストの画面(問題を開く・結果を入れる)が開く。
+- 日の種類ごとのやること: 通常=①×の解き直し15分 ②暗記15分 ③スタサプ「今週のミッション」30分 ④休憩15分 ⑤学校ワーク40分 ⑥直し20分。暗記＋直し(夜練・試合など時間が少ない日)=①×の解き直し15分 ②暗記(英単語か漢字)。暗記のみ=暗記15分。休み=何もなし。自宅テスト(月1回)=①自宅テスト50分 ②丸つけ10分(おうちの人) ③☆と空欄の直し20分(前日の×・暗記は無し)。①②の行をタップすると、今月の自宅テストの画面(問題を開く・結果を入れる)が開く。
 - 毎週日曜が「通常」の日(テスト前の1〜3期でない時)は、②暗記のあとに「計算10分」(計算プリント、Claudeが月1回まとめて作る。行をタップすると今週の1枚が開き、正解の数と時間を入れられる)が入り、スタサプが20分になる(1日の合計は同じ)。日曜が通常でない週は入らない(次の週へ持ち越さない)。行の番号①②…は並び順でふり直す。
 - ②〜⑤はその日のメイン教科でそろえる。暗記の中身は、国語=漢字、英語=英単語、社会=社会、理科=理科、数学=英単語。
 - メイン教科は、「通常」の日ごとに 国語→数学→社会→理科→英語→数学 の順で回る(暗記＋直し・暗記のみ・休みの日は順番が進まない)。
@@ -2505,7 +2537,7 @@ function planDayInfo(iso){
  const main=type==="B"?planMainMap(iso)[iso]:null;
  const pp=planPhaseOf(iso),ph={phase:type==="B"?pp.phase:0,left:pp.left};
  const mn=mainName(main),memo=planMemoOf(type,main,iso),rows=[];
- const X={key:"x",no:"①",title:"前日の×",hint:"きのうの×を解き直す",min:15,act:"drill"};
+ const X={key:"x",no:"①",title:"×の解き直し",hint:"前の日までの×を、古い順に10問",min:15,act:"drill"};
  const M={key:"memo",no:"②",title:"暗記",hint:memo.label+"の暗記カード",min:15,act:"cards",sub:memo.sub};
  if(sc&&sc.length&&type!=="hometest"){ // 自宅テスト日は、テスト・丸つけ・直しだけにする
   rows.push(X,M);
@@ -2543,7 +2575,7 @@ function planMark(iso,key,on){
  save("plan");}
 const planCount=info=>{const dn=planDone(info.iso);return{n:info.rows.filter(r=>dn[r.key]).length,all:info.rows.length};};
 
-/* --- 時間の目安タイマー(行をタップすると始まる。時間が来たらやさしい音。順番が大事で、時間は目安) --- */
+/* --- 時間の目安タイマー(行をタップすると始まる。時間が来たらやさしい音。時間で区切り、きりのいい所でおわる。学校ドリルは今の大問でおわり=drillStopGate) --- */
 let AC=null;
 function planAudio(){
  try{
@@ -2574,6 +2606,10 @@ function planTimerDone(){
  if(t.key==="neta-day"||t.key==="neta-month"){planInit().timer=null;save("plan");planTimerRender();return;}
  planMark(t.date,t.key,true);planInit().timer=null;save("plan");planTimerRender();renderCurrent();}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
+/** 今日のタイマーが学校ドリルの行のもので、時間が来ていれば true */
+function drillTimeUp(){
+ const t=D.plan.timer;if(!t||t.date!==today()||t.endsAt>Date.now())return false;
+ const r=planDayInfo(t.date).rows.find(x=>x.key===t.key);return !!r&&r.act==="drill";}
 function planTimerRender(){
  const bar=qs("#timerbar"),t=planInit().timer;
  if(t&&t.date!==today()){D.plan.timer=null;save("plan");}
@@ -2584,13 +2620,17 @@ function planTimerRender(){
  const nm=r?(r.no+" "+r.title):"";
  const left=tt.endsAt-Date.now();
  bar.classList.toggle("up",left<=0);
- bar.innerHTML=left>0
+ // 学校ドリルを解いている時に時間が来たら、今の大問の答え合わせまでやって、おわりの画面に進む(ここにはボタンを出さない)
+ const solving=left<=0&&DS&&nav[nav.length-1]==="solve"&&drillTimeUp();
+ bar.innerHTML=solving
+  ?`<span class="tb-st">🔔 時間です</span><span class="tb-t">${DS.stop||DS.i>=DS.q.length?"ここでおわり":"この問題でおわり"}</span>`
+  :left>0
   ?`<span class="tb-st"><i class="tb-dot"></i>計測中</span><span class="tb-t">${esc(nm)}</span><b class="tb-c">${mmss(left)}</b><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`
-  :`<span class="tb-st">🔔 時間です</span><span class="tb-t">${esc(nm)}(つづけてもOK)</span><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`;
+  :`<span class="tb-st">🔔 時間です</span><span class="tb-t">${esc(nm)}(きりのいい所でおわり)</span><button class="tb-b" onclick="planTimerDone()">✓ おわった</button><button class="tb-b sub" onclick="planTimerStop()">とめる</button>`;
  const rc=qs("#prowCount");if(rc)rc.textContent=left>0?mmss(left):"時間です";}
 function planTick(){
  const t=D.plan&&D.plan.timer;if(!t)return;
- if(!t.fired&&Date.now()>=t.endsAt){t.fired=true;save("plan");planChime();toast("🔔 時間です。つづけても、おわってもOK");if(nav[nav.length-1]==="home")renderCurrent();}
+ if(!t.fired&&Date.now()>=t.endsAt){t.fired=true;save("plan");planChime();toast(DS&&nav[nav.length-1]==="solve"&&drillTimeUp()?"🔔 時間です。この問題でおわりにしよう":"🔔 時間です。きりのいい所でおわりにしよう");if(nav[nav.length-1]==="home")renderCurrent();}
  planTimerRender();}
 
 /* --- 行をタップした時の動き --- */
@@ -2610,7 +2650,7 @@ function planRowGo(key){
  else if(r.act==="link"){
   const l=(D.links||[]).find(x=>/スタサプ|studysapuri/i.test((x.name||"")+(x.url||"")));
   if(l)window.open(l.url,"_blank","noopener");else toast("スタサプのリンクが見つかりません(🔑保護者→🔗リンク管理)");}
- else if(r.act==="drill")goTab("drill"); // 学校ドリルの画面を開く(終わったら□で自分でチェック)
+ else if(r.act==="drill"){drillMode=r.key==="x"||/×の解き直し/.test(r.title)?"redo":"work";goTab("drill");} // 学校ドリルの画面を開く(「×の解き直し」=×の解き直し、ほか=ワークを進める。終わったら□で自分でチェック)
  renderCurrent();}
 function planToggle(key){
  const iso=today(),on=!planDone(iso)[key];
@@ -2657,7 +2697,7 @@ RENDER.home=function(){
     <button class="pchk" onclick="planToggle('${r.key}')" aria-label="チェック">${d?"✓":""}</button>
     <button class="pmain" onclick="planRowGo('${r.key}')"><b>${r.no} ${esc(r.title)}</b><small>${esc(r.hint)}</small></button>
     ${right(r,d)}</div>`;}).join("")}</div>
-   <p class="note" style="text-align:center;margin-top:10px">「▶ はじめる」を押すとタイマーが動きます(行の文字をタップしても同じ)。□ はチェック。時間は目安で、守るのは順番です。</p>`;
+   <p class="note" style="text-align:center;margin-top:10px">「▶ はじめる」を押すとタイマーが動きます(行の文字をタップしても同じ)。□ はチェック。時間が来たら、きりのいい所でおわりにします。</p>`;
  else body=`<div class="prows">${info.rows.map(r=>`<div class="prow done"><span class="pchk">✓</span><div class="pmain"><b>${r.no} ${esc(r.title)}</b></div></div>`).join("")}</div>
    <div class="card" style="text-align:center;background:var(--mint-soft);border-color:var(--mint)"><div style="font-size:42px">🎉</div><h2>今日はおわり!</h2><p class="note">よくがんばりました。</p></div>`;
  const ex=examActive();let exb="";
@@ -2896,11 +2936,8 @@ const drillLast=id=>{const h=drillHist(id);return h[h.length-1]||null;};
 /** ×の解き直しに出せるか:×リストにあり、最後に解いたのが今日より前(同じ日には出し直さない) */
 let drillIncToday=false; // 「今日の×も入れる」を押した時だけtrue(保存しない。テスト前夜などに今日の×をすぐやり直すため)
 const drillRedoable=id=>drillState(id)==="x"&&(drillIncToday||drillLast(id).d<today());
-/** 最後に×だった日。「前の日の×だけ」を選ぶのに使う */
+/** 最後に×だった日。×の解き直しを古い順に並べるのに使う */
 const drillLastXDay=id=>{const r=[...drillHist(id)].reverse().find(r=>!r.ok);return r?r.d:null;};
-let drillRedoDay=null; // 「◯/◯の×だけ」を選んだ時のその日(保存しない)
-/** 前の日の×:今日より前で、×の解き直しに出せる×がいちばん新しい日(休みの日をはさんでも、前に勉強した日になる) */
-const drillPrevXDay=range=>{const X=drillIndex(),rep=drillOpenReports();let m=null;Object.keys(X.items).forEach(id=>{const B=X.items[id].B;if(rep.has(B.bid)||drillState(id)!=="x"||(range&&!drillInRange(B)))return;const d=drillLastXDay(id);if(d&&d<today()&&drillRedoable(id)&&(!m||d>m))m=d;});return m;};
 const drillTodayX=()=>{const X=drillIndex(),rep=drillOpenReports();return Object.keys(X.items).filter(id=>!rep.has(X.items[id].B.bid)&&drillState(id)==="x"&&drillLast(id).d===today()).length;};
 const drillOpenReports=()=>new Set(drillData().reports.filter(r=>!r.done).map(r=>r.bid));
 const drillSkipped=bid=>{const s=drillData().skip[bid];return !!s&&daysBetween(s,today())<7;};
@@ -3098,42 +3135,64 @@ function viewerBind(el){
  el.addEventListener("wheel",e=>{const st=VW[el.id];if(!st)return;e.preventDefault();st.hand=true;const rc=el.getBoundingClientRect();vZoomAt(st,e.clientX-rc.left,e.clientY-rc.top,e.deltaY<0?1.15:1/1.15);vApply(el.id);},{passive:false});}
 
 /* --- 出す順番 --- */
-const DRILL_WORK_MAX=10; // 「つづきから」で1回に出す大問の数
+const DRILL_REDO_MAX=10; // ×の解き直しで1回に出す小問の数(終わったら「もう10問」)
+/** 「次の1ページ」:その教科で、ページ順にいちばん前の「まだ解いていない問題が残っているページ」(range:テスト範囲のページだけ)。飛ばして先を解いた日があっても、前の残りから出す */
+function drillNextPage(sub,range){
+ const X=drillIndex(),rep=drillOpenReports(),R=range?examWork(sub).pages:null;
+ for(const B of X.blocks){
+  if(B.sub!==sub||rep.has(B.bid)||drillSkipped(B.bid)||(R&&!R.has(B.page)))continue;
+  if((B.bl.items||[]).some(it=>!drillHist(it.id).length))return {bk:B.bk,page:B.page};}
+ return null;}
 function drillBuildQueue(mode,opt){
  const X=drillIndex(),rep=drillOpenReports(),q=[];
- if(mode==="work"){ // その教科の、まだ解いていない小問をページ順に(range:テスト範囲のページだけ)
-  const R=opt.range?examWork(opt.sub).pages:null;
-  for(const B of X.blocks){
-   if(B.sub!==opt.sub||rep.has(B.bid)||drillSkipped(B.bid)||(R&&!R.has(B.page)))continue;
+ if(mode==="work"){ // 次の1ページ:そのページの、まだ解いていない小問だけ(「まだ習ってない」で飛ばした大問は出さない)
+  const np=drillNextPage(opt.sub,opt.range);
+  if(np)for(const B of X.blocks){
+   if(B.bk!==np.bk||B.page!==np.page||rep.has(B.bid)||drillSkipped(B.bid))continue;
    const ids=(B.bl.items||[]).filter(it=>!drillHist(it.id).length).map(it=>it.id);
-   if(ids.length)q.push({bid:B.bid,ids});
-   if(q.length>=DRILL_WORK_MAX)break;}}
- else if(mode==="redo"){ // ×の解き直し:前日以前の×を、教科をまたいで古い順に。×だった小問だけ(opt.sub があればその教科だけ、opt.day があればその日に×だったものだけ)
+   if(ids.length)q.push({bid:B.bid,ids});}}
+ else if(mode==="redo"){ // ×の解き直し:前日以前の×を、教科をまたいで古い順に。×だった小問だけ(opt.sub があればその教科だけ)
   const by={};
   Object.keys(X.items).forEach(id=>{
-   const {B}=X.items[id];if(rep.has(B.bid)||!drillRedoable(id)||(opt.sub&&B.sub!==opt.sub)||(opt.range&&!drillInRange(B)))return;
-   const lastX=drillLastXDay(id);if(opt.day&&lastX!==opt.day)return;
+   const {B}=X.items[id];if(rep.has(B.bid)||!drillRedoable(id)||(opt.sub&&B.sub!==opt.sub)||(opt.range&&!drillInRange(B))||(opt.ex&&opt.ex.includes(id)))return;
+   const lastX=drillLastXDay(id);
    if(!by[B.bid])by[B.bid]={bid:B.bid,ids:[],d:lastX};
    by[B.bid].ids.push(id);if(lastX<by[B.bid].d)by[B.bid].d=lastX;});
   const order=X.blocks.map(B=>B.bid);
-  q.push(...Object.values(by).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:order.indexOf(a.bid)-order.indexOf(b.bid)).map(({bid,ids})=>({bid,ids})));}
- else if(mode==="page"){ // ページを選んで:そのページの全部(今日×だったものは、あしたまで出さない)
+  let n=0; // 1回に10問まで(大問の途中で区切ってよい。のこりは「もう10問」で出る)
+  for(const e of Object.values(by).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:order.indexOf(a.bid)-order.indexOf(b.bid))){
+   if(n>=DRILL_REDO_MAX)break;
+   const ids=e.ids.slice(0,DRILL_REDO_MAX-n);n+=ids.length;q.push({bid:e.bid,ids});}}
+ else if(mode==="page"){ // ページを選んで:そのページの全部(今日×だったものは、あしたまで出さない)。opt.list=[[bk,page],…]で何ページでもまとめて(単元ぜんぶ・えらんだページ)。opt.left=まだ解いていない小問だけ
+  const L=opt.list||[[opt.bk,opt.page]],has=B=>L.some(([k,p])=>k===B.bk&&p===B.page);
   for(const B of X.blocks){
-   if(B.bk!==opt.bk||B.page!==opt.page||rep.has(B.bid))continue;
-   const ids=(B.bl.items||[]).filter(it=>{const l=drillLast(it.id);return !(l&&l.d===today()&&!l.ok);}).map(it=>it.id);
+   if(!has(B)||rep.has(B.bid))continue;
+   const ids=(B.bl.items||[]).filter(it=>{const l=drillLast(it.id);return opt.left?!l:!(l&&l.d===today()&&!l.ok);}).map(it=>it.id);
    if(ids.length)q.push({bid:B.bid,ids});}}
  return q;}
+/** 進み:その教科(テスト範囲の表示中は範囲のページ)の、1回でも解いた小問の数/全部の数。飛ばして解いてもずれない */
+const drillWorkProg=(sub,R)=>{const X=drillIndex();let a=0,n=0;X.blocks.forEach(B=>{if(B.sub!==sub||(R&&!R.has(B.page)))return;(B.bl.items||[]).forEach(it=>{n++;if(drillHist(it.id).length)a++;});});return {a,n};};
+const drillQCount=q=>q.reduce((s,e)=>s+e.ids.length,0);
 const drillWorkLeft=(sub,R)=>{const X=drillIndex(),rep=drillOpenReports();let n=0;X.blocks.forEach(B=>{if(B.sub!==sub||rep.has(B.bid)||drillSkipped(B.bid)||(R&&!R.has(B.page)))return;(B.bl.items||[]).forEach(it=>{if(!drillHist(it.id).length)n++;});});return n;};
 /** テスト範囲の中か:範囲表にある教科で、ワークのページが分かればそのページだけ(分からない教科は全部) */
 const drillInRange=B=>{const r=examWork(B.sub);return r.inExam&&(!r.pages||r.pages.has(B.page));};
-const drillRedoLeft=(sub,range,day)=>{const X=drillIndex(),rep=drillOpenReports();return Object.keys(X.items).filter(id=>{const B=X.items[id].B;return !rep.has(B.bid)&&(!sub||B.sub===sub)&&(!range||drillInRange(B))&&drillRedoable(id)&&(!day||drillLastXDay(id)===day);}).length;};
+const drillRedoLeft=(sub,range)=>{const X=drillIndex(),rep=drillOpenReports();return Object.keys(X.items).filter(id=>{const B=X.items[id].B;return !rep.has(B.bid)&&(!sub||B.sub===sub)&&(!range||drillInRange(B))&&drillRedoable(id);}).length;};
 
 /* --- 解く画面 --- */
 let DS=null; // 今解いている状態(画面用・保存しない)
-function drillStart(mode,opt){
+function drillStart(mode,opt,again){
  const q=drillBuildQueue(mode,opt||{});
  if(!q.length){toast(mode==="redo"?"×の解き直しは、いまはありません":"出せる問題がありません");return;}
- DS={mode,opt:opt||{},q,i:0,ok:0,ng:0,cur:null};drillPrep();goTo("solve");}
+ if(mode==="page"&&opt&&opt.list)drillPick={on:false,sel:[]}; // まとめて解き始めたら「まとめてえらぶ」は自動でOFFにもどす
+ DS={mode,opt:opt||{},q,all:q.slice(),done:new Set(),skip:new Set(),stop:false,i:0,ok:0,ng:0,cur:null};drillPrep();
+ if(again)RENDER.solve();else goTo("solve");}
+/** おわりの画面の「もう10問」「次の1ページ」:同じ解く画面のまま、続きを出す(×の解き直しは、この回に出した問題を除く) */
+function drillMoreOpt(){
+ if(!DS)return null;
+ if(DS.mode==="redo")return {...DS.opt,ex:[...(DS.opt.ex||[]),...DS.done]};
+ if(DS.mode==="work")return DS.opt;
+ return null;}
+function drillMore(){const o=drillMoreOpt();if(o)drillStart(DS.mode,o,true);}
 function drillPrep(){DS.cur={ans:{},judged:{},ok:{},show:{},rub:{},order:{},rec:[],reported:false};}
 const drillEntry=()=>DS.q[DS.i];
 const drillItemsNow=()=>{const X=drillIndex();return drillEntry().ids.map(id=>X.items[id]?X.items[id].it:null).filter(Boolean);};
@@ -3141,14 +3200,44 @@ RENDER.solve=function(){
  const el=qs("#s-solve");
  if(!DS){el.innerHTML=`<div class="card"><p class="note">問題がありません。</p></div>`;return;}
  if(DS.i>=DS.q.length){
-  el.innerHTML=`<div class="cr-end"><div class="big">${DS.ng?"👏":"🎉"}</div><h2>おわり!</h2>
+  el.innerHTML=`<div class="cr-end"><div class="big">${DS.ng?"👏":"🎉"}</div><h2>${drillTimeUp()?"時間です。ここでおわり!":"おわり!"}</h2>
    <div class="score"><span>○ ${DS.ok}</span><span>× ${DS.ng}</span></div>
-   <p class="note">${DS.ng?"×だった問題は、<b>あした以降</b>の「×の解き直し」に出ます。":"ぜんぶ○でした。"}</p>
-   <div class="btnrow"><button class="btn" onclick="drillExit()">✅ おわる</button></div></div>`;return;}
+   ${drillLeftHtml()}
+   <p class="note">${DS.ng?"×だった問題は、<b>あした以降</b>の「×の解き直し」に出ます。":DS.ok?(drillLeftHtml()?"解いた問題は、ぜんぶ○でした。":"ぜんぶ○でした。"):""}</p>
+   <div class="btnrow">${drillMoreBtn()}<button class="btn ${drillMoreBtn()?"sub":""}" onclick="drillExit()">✅ おわる</button></div></div>`;return;}
+ if(DS.stop){
+  el.innerHTML=`<div class="cr-end"><div class="big">🔔</div><h2>時間です。ここでおわり!</h2>
+   <div class="score"><span>○ ${DS.ok}</span><span>× ${DS.ng}</span></div>
+   ${drillLeftHtml()}
+   <div class="btnrow"><button class="btn big" onclick="drillExit()">✅ おわる</button><button class="btn sub" onclick="drillExtend()">あと5分だけ(1回だけ)</button></div></div>`;planTimerRender();return;}
  el.innerHTML=`<div class="sv-wrap"><div class="sv-head" id="svHead"></div>${viewerHtml("svView","auto")}<div class="sv-side"><div class="sv-items" id="svItems"></div><div class="sv-acts" id="svActs"></div></div></div>`;
  delete VW.svView;
  solveDraw();};
-function drillExit(){DS=null;goBack();}
+/** とちゅうでおわった時の、のこりの数と、次にどこから出るか */
+function drillLeftHtml(){
+ const rep=drillOpenReports(),L=DS.all.filter(e=>!rep.has(e.bid)&&!DS.skip.has(e.bid)).map(e=>({bid:e.bid,ids:e.ids.filter(id=>!DS.done.has(id))})).filter(e=>e.ids.length);
+ const n=drillQCount(L);if(!n)return "";
+ const X=drillIndex(),ps=[...new Set(L.map(e=>"p"+X.block[e.bid].page))],isNew=L.some(e=>e.ids.some(id=>!drillHist(id).length));
+ const how=DS.mode==="redo"?"×のまま残っています。次の「×の解き直し」でまた出ます。":DS.mode==="work"?"次は「つづきから」を押すと、ここから出ます。":isNew?`次は「${ps[0]}」の札を押して「のこりだけ」を選ぶと、ここから出ます。`:"";
+ return `<div class="sv-left"><b>のこり${n}問</b>${DS.mode==="redo"?"":`(${ps.join("・")})`}${how?`<br>${how}`:""}</div>`;}
+/** 次の大問に進む前に、時間が来ていないか見る。来ていたら区切りの画面へ(「あと5分だけ」は1回。2回目はそのままおわり) */
+function drillStopGate(){
+ if(!drillTimeUp())return false;
+ if(D.plan.timer.ext)DS.q.length=DS.i;else DS.stop=true;
+ RENDER.solve();return true;}
+function drillExtend(){
+ const t=D.plan.timer;DS.stop=false;
+ if(t){t.endsAt=Date.now()+5*60000;t.fired=false;t.ext=true;save("plan");}
+ drillPrep();RENDER.solve();planTimerRender();}
+function drillMoreBtn(){
+ const o=drillMoreOpt();if(!o||drillTimeUp())return ""; // 時間が来ていたら、続きは出さない
+ const q=drillBuildQueue(DS.mode,o),n=drillQCount(q);if(!n)return "";
+ if(DS.mode==="redo")return `<button class="btn" onclick="drillMore()">🔁 もう${n}問</button>`;
+ const np=drillNextPage(o.sub,o.range);return np?`<button class="btn" onclick="drillMore()">▶ 次の1ページ:p${np.page}(${n}問)</button>`:"";}
+function drillExit(){
+ const up=drillTimeUp();DS=null;
+ if(!up){goBack();return;}
+ planTimerDone();toast("✅ 日課にチェックを付けました");goTab("home");} // 時間でおわった時は、その行にチェックを付けてホームへ
 function solveDraw(){
  const X=drillIndex(),e=drillEntry(),B=X.block[e.bid];
  if(!B){DS.i++;if(DS.i<DS.q.length){drillPrep();solveDraw();}else RENDER.solve();return;}
@@ -3255,19 +3344,31 @@ function drillRub(k,j,on){DS.cur.rub[k+"_"+j]=on;drawItems();}
 function drillMark(it,k,ok,a){
  const c=DS.cur;c.judged[k]=true;c.ok[k]=ok;
  if(!c.reported)c.rec.push({id:it.id,i:drillRecord(it.id,ok,a)});
- if(ok)DS.ok++;else DS.ng++;}
-function drillJudge(){
+ DS.done.add(it.id);if(ok)DS.ok++;else DS.ng++;}
+const drillBlank=a=>!String(a||"").trim()||String(a).split(" ").includes("_"); // 1語ずつのマスは、1つでも空いていれば空欄
+/** 空欄のまま「こたえあわせ」を押した時の確認。空欄は×で記録されるので、書き忘れを防ぐ */
+function drillBlankAsk(ks){
+ const its=drillItemsNow();
+ qs("#svActs").innerHTML=`<div class="sv-blank"><b>空欄が${ks.length}つあります</b><small>${ks.map(k=>esc(its[k].no||"("+(k+1)+")")).join(" ")}</small></div>
+  <button class="btn big" onclick="drillBlankBack(${ks[0]})">✏️ もどって書く</button><button class="btn sub" onclick="drillJudge(true)">わからない(空欄は×にして答え合わせ)</button>`;}
+function drillBlankBack(k){
+ drawItems();
+ const el=[...document.querySelectorAll(`[id^="wb_${k}_"]`)].find(x=>!x.value.trim())||qs("#inp_"+k);if(el&&!el.hidden)el.focus();}
+function drillJudge(force){
  closePad();
  const c=DS.cur;
+ if(!force){
+  const ks=drillItemsNow().map((it,k)=>{if(it.type==="self"||c.judged[k])return -1;const inp=qs("#inp_"+k);if(inp)c.ans[k]=inp.value;return drillBlank(c.ans[k])?k:-1;}).filter(k=>k>=0);
+  if(ks.length){drillBlankAsk(ks);return;}}
  drillItemsNow().forEach((it,k)=>{
   if(it.type==="self"||c.judged[k])return;
   const inp=qs("#inp_"+k);if(inp)c.ans[k]=inp.value;
   drillMark(it,k,drillMatch(it,c.ans[k]||""),c.ans[k]||"");});
  save("drill");drawItems();}
 function drillSelf(k,ok){const it=drillItemsNow()[k];drillMark(it,k,ok,ok?"(自己判定○)":"(自己判定×)");save("drill");drawItems();}
-function drillNext(){DS.i++;if(DS.i>=DS.q.length){RENDER.solve();return;}drillPrep();solveDraw();qs("#svItems").scrollTop=0;}
-function drillSkip(){drillData().skip[drillEntry().bid]=today();save("drill");toast("1週間たったら、また出します");drillNext();}
-function drillQuit(){DS.q.length=DS.i;RENDER.solve();}
+function drillNext(){DS.i++;if(DS.i>=DS.q.length){RENDER.solve();planTimerRender();return;}if(drillStopGate())return;drillPrep();solveDraw();qs("#svItems").scrollTop=0;}
+function drillSkip(){DS.skip.add(drillEntry().bid);drillData().skip[drillEntry().bid]=today();save("drill");toast("1週間たったら、また出します");drillNext();}
+function drillQuit(){DS.q.length=DS.i;RENDER.solve();planTimerRender();}
 /* --- 解いている途中でポメに聞く ---
  * 解く画面の上にポメの会話を重ねて開く(画面は切り替えない。写真はうしろに見えたまま)。
  * 今の大問の写真(オレンジ枠の所)を切り取って添付ずみにし、教科・ページ・小問・正解・本人の答えをポメに渡す。
@@ -3347,6 +3448,23 @@ function drillRows(bk,pages){
  pages.forEach(p=>{const B=X.blocks.find(B=>B.bk===bk.key&&B.page===p&&B.bl.unit),u=B?B.bl.unit:"",last=rows[rows.length-1];
   if(last&&last.label===u)last.pages.push(p);else rows.push({label:u,pages:[p]});});
  return rows;}
+let drillChipAsk=null;
+function drillChipGo(left){const a=drillChipAsk;closeOv();if(a)drillStart('page',{...a,...(left?{left:1}:{})});}
+/** ページの札を押した時:「まとめてえらぶ」がONなら✓を付け外し、OFFならそのページを解く(今までどおり) */
+function drillChip(bk,page){
+ if(!drillPick.on){
+  const n=drillQCount(drillBuildQueue('page',{bk,page,left:1})),all=drillQCount(drillBuildQueue('page',{bk,page}));
+  if(!n||n>=all){drillStart('page',{bk,page});return;}
+  drillChipAsk={bk,page}; // とちゅうのページ:のこりだけか、最初からかを選ぶ
+  openOv(`<h3>p${page} は、とちゅうです</h3><div class="btnrow" style="flex-direction:column;align-items:stretch"><button class="btn big" onclick="drillChipGo(1)">▶ のこりだけ(${n}問)</button><button class="btn sub" onclick="drillChipGo(0)">最初からぜんぶ(${all}問)</button></div>`);return;}
+ const k=bk+"|"+page,i=drillPick.sel.indexOf(k);if(i<0)drillPick.sel.push(k);else drillPick.sel.splice(i,1);renderCurrent();}
+/** 何ページかをまとめて解く(単元ぜんぶ・えらんだページ)。list=[[bk,page],…] */
+function drillPages(list){drillStart('page',{list});}
+const drillPickList=()=>drillPick.sel.map(s=>{const i=s.lastIndexOf("|");return [s.slice(0,i),+s.slice(i+1)];});
+/** 「この単元をぜんぶ」などのボタン(問題数はページの札と同じルールで数える) */
+function drillGroupBtn(bk,ps,label){
+ const n=drillQCount(drillBuildQueue('page',{list:ps.map(p=>[bk.key,p])}));if(!n)return "";
+ return `<button class="cgo" onclick="event.preventDefault();event.stopPropagation();drillPages(${esc(JSON.stringify(ps.map(p=>[bk.key,p]))).replace(/'/g,"&#39;")})">▶ ${label}(${ps.length}ページ・${n}問)</button>`;}
 function drillBookHtml(bk,R){
  const X=drillIndex(),k=esc(bk.key).replace(/'/g,"");
  let pages=[...new Set(X.blocks.filter(B=>B.bk===bk.key).map(B=>B.page))];
@@ -3355,15 +3473,15 @@ function drillBookHtml(bk,R){
  let rows=drillRows(bk,pages);const named=rows.some(r=>r.label);
  if(!named)rows=[{label:bk.workbook,pages}];
  const stOf={};pages.forEach(p=>stOf[p]=drillPageState(X.blocks.filter(B=>B.bk===bk.key&&B.page===p)));
- const rowHtml=r=>`<div class="unit dr"><h3>${esc(r.label||"単元なし")}</h3><div class="pgchips">${r.pages.map(p=>`<button class="pgc ${stOf[p]}" onclick="drillStart('page',{bk:'${k}',page:${p}})">p${p}</button>`).join("")}</div></div>`;
+ const rowHtml=r=>`<div class="unit dr"><h3>${esc(r.label||"単元なし")}</h3><div class="pgchips">${r.pages.map(p=>`<button class="pgc ${stOf[p]} ${drillPick.sel.includes(bk.key+"|"+p)?"sel":""}" onclick="drillChip('${k}',${p})">p${p}</button>`).join("")}</div></div>`;
  const chs=named?drillChapters(rows):null;
- if(!chs)return `${named?`<div class="bkname">${esc(bk.workbook)}</div>`:""}${rows.map(rowHtml).join("")}`;
+ if(!chs)return `${named?`<div class="bkname">${esc(bk.workbook)}</div>`:""}${rows.map(r=>r.pages.length>1?rowHtml(r).replace("</h3>",drillGroupBtn(bk,r.pages,"まとめて")+"</h3>"):rowHtml(r)).join("")}`;
  // いまやっている章(まだ終わっていないページがある最初の章)と、×がある章は開いておく。テスト範囲の表示中は全部開く。手で開閉したらそれを優先
  const firstOpen=chs.findIndex(c=>c.rows.some(r=>r.pages.some(p=>stOf[p]!=="done")));
  return `<div class="bkname">${esc(bk.workbook)}</div>${chs.map((c,ci)=>{
   const ps=c.rows.flatMap(r=>r.pages),nd=ps.filter(p=>stOf[p]==="done").length,nx=ps.filter(p=>stOf[p]==="x").length;
   const key=bk.key+"|"+c.name,open=key in drillOpen?drillOpen[key]:(R?true:(ci===firstOpen||nx>0));
-  return `<details class="chap" ${open?"open":""}><summary onclick="drillOpen[${esc(JSON.stringify(key)).replace(/'/g,"&#39;")}]=!this.parentNode.open"><span class="cn">${esc(c.name)}</span>${nx?`<span class="cx">×${nx}</span>`:""}<span class="cp ${nd===ps.length?"all":""}">${nd}/${ps.length}</span></summary>${c.rows.map(rowHtml).join("")}</details>`;}).join("")}`;}
+  return `<details class="chap" ${open?"open":""}><summary onclick="drillOpen[${esc(JSON.stringify(key)).replace(/'/g,"&#39;")}]=!this.parentNode.open"><span class="cn">${esc(c.name)}</span>${nx?`<span class="cx">×${nx}</span>`:""}<span class="cp ${nd===ps.length?"all":""}">${nd}/${ps.length}</span>${drillGroupBtn(bk,ps,"この単元をぜんぶ")}</summary>${c.rows.map(rowHtml).join("")}</details>`;}).join("")}`;}
 /** 目次の行を「章」にまとめる。「確認テスト ◯◯」の行を章の終わりとみなす(目次に章の段が無いため)。確認テストの行が1つも無ければnull(章に分けない) */
 function drillChapters(rows){
  if(!rows.some(r=>/確認テスト/.test(r.label||"")))return null;
@@ -3375,31 +3493,47 @@ function drillChapters(rows){
  return out;}
 let drillOpen={},drillSub=null; // 章の開閉・選んでいる教科(画面用。保存しない)
 let drillShowAll=false; // テスト期間中に「ぜんぶ」を押した時だけtrue(保存しない)
+let drillMode=null; // 上の2択:"redo"=×の解き直し / "work"=ワークを進める(保存しない。はじめは、×があれば解き直し)
+let drillRedoSub=null; // ×の解き直しで選んでいる教科(null=全教科。保存しない)
+let drillPick={on:false,sel:[]}; // 「まとめてえらぶ」:ON/OFFと、えらんだページ("bk|page")。まとめて解き始めたらOFFにもどす
 RENDER.drill=function(){
  const X=drillIndex(),el=qs("#s-drill");
  if(!X.books.length){el.innerHTML=`<div class="card"><h2>✏️ 学校ドリル</h2><p class="note">まだワークが入っていません。おうちの人が取り込むと、ここに出ます。</p></div>`;return;}
  const e=examActive();
  const all=SUB_ORDER.filter(s=>X.books.some(b=>b.subject===s)),rg={};all.forEach(s=>rg[s]=examWork(s));
  const canF=!!e&&all.some(s=>rg[s].pages),f=canF&&!drillShowAll;
- // ×の解き直しも、範囲の表示中は範囲の中の×だけ(「ぜんぶ」の時は全部)
- const pd=drillPrevXDay(f);if(drillRedoDay&&drillRedoDay!==pd)drillRedoDay=null; // 解き終わって無くなったら「ぜんぶ」にもどす
- const dy=drillRedoDay,dl=pd?`${mdOf(pd)}(${WDAY[dowOf(pd)]})`:"",np=pd?drillRedoLeft(null,f,pd):0;
- const nt=drillTodayX(),nr=drillRedoLeft(null,f,dy),rs=f?all.filter(s=>rg[s].inExam):all,ro=(f?",range:1":"")+(dy?`,day:'${dy}'`:"");
  const subs=f?all.filter(s=>rg[s].inExam):all;
- // 教科はタブで1つずつ表示(はじめは、まだ解く問題が残っている最初の教科)
+ // ×の解き直しも、範囲の表示中は範囲の中の×だけ(「ぜんぶ」の時は全部)
+ const nt=drillTodayX(),nAll=drillRedoLeft(null,f);
+ if(!drillMode)drillMode=nAll?"redo":"work";
+ // いちばん上:テスト期間の「範囲/ぜんぶ」(今までどおり。下の2択の両方に効く) → 2択
+ const top=`${canF?`<div class="dfilter"><button class="${f?"on":""}" onclick="drillShowAll=false;renderCurrent()">📝 ${esc(e.name)}の範囲</button><button class="${f?"":"on"}" onclick="drillShowAll=true;renderCurrent()">ぜんぶ</button></div>`:""}
+  <div class="dmode"><button class="${drillMode==="redo"?"on":""}" onclick="drillMode='redo';renderCurrent()">🔁 ${f?"範囲の":""}×の解き直し</button><button class="${drillMode==="work"?"on":""}" onclick="drillMode='work';renderCurrent()">📖 ワークを進める</button></div>`;
+ if(drillMode==="redo"){
+  if(drillRedoSub&&!subs.includes(drillRedoSub))drillRedoSub=null;
+  const sb=drillRedoSub,ro={...(f?{range:1}:{}),...(sb?{sub:sb}:{})};
+  const nr=drillRedoLeft(sb,f),nq=drillQCount(drillBuildQueue('redo',ro));
+  const what=`${sb?esc(subLabel(sb)):"全教科"}の×`;
+  el.innerHTML=`${top}<div class="card">
+   <div class="dq">どの教科?</div><div class="dchips"><button class="${sb?"":"on"}" onclick="drillRedoSub=null;renderCurrent()">全教科<small>${nAll}問</small></button>${subs.map(s=>{const n=drillRedoLeft(s,f);return `<button class="${s===sb?"on":""}" ${n?"":"disabled"} onclick="drillRedoSub='${s}';renderCurrent()">${esc(subLabel(s))}<small>${n}問</small></button>`;}).join("")}</div>
+   ${nt?`<label class="dtoday"><input type="checkbox" ${drillIncToday?"checked":""} onchange="drillIncToday=this.checked;renderCurrent()"> 今日の×(${nt}問)も入れる<small>ふだんは、あした以降に出ます。テストの前の日など、今日のうちにやり直したい時に</small></label>`:""}
+   <button class="btn wide big" ${nr?"":"disabled"} onclick='drillStart("redo",${esc(JSON.stringify(ro))})'>${nr?`▶ はじめる:${what}${nr>nq?"を、古い順に":""}${nq}問`:"×の解き直しは、いまはありません"}</button>
+   <p class="note">古い×から順に、1回${DRILL_REDO_MAX}問ずつ出します。<b>1日10問でOK</b>。のこりは次の日に出ます。もっとやる時は、終わりの画面の「もう${DRILL_REDO_MAX}問」。×は、ふだんは解いた次の日から出ます。</p></div>`;
+  return;}
+ // ワークを進める:教科タブ(はじめは、まだ解く問題が残っている最初の教科)
  if(!subs.includes(drillSub))drillSub=subs.find(s=>drillWorkLeft(s,f?rg[s].pages:null))||subs[0];
- el.innerHTML=`${canF?`<div class="dfilter"><button class="${f?"on":""}" onclick="drillShowAll=false;renderCurrent()">📝 ${esc(e.name)}の範囲</button><button class="${f?"":"on"}" onclick="drillShowAll=true;renderCurrent()">ぜんぶ</button></div>`:""}
-  ${np?`<div class="dfilter dday"><button class="${dy?"":"on"}" onclick="drillRedoDay=null;renderCurrent()">ぜんぶの×</button><button class="${dy?"on":""}" onclick="drillRedoDay='${pd}';renderCurrent()">📅 ${dl}の×だけ(${np}問)</button></div>`:""}
-  <button class="btn wide ${nr?"big":"sub"}" ${nr?"":"disabled"} onclick="drillStart('redo',{${ro.slice(1)}})">🔁 ${f?"範囲の":""}${dy?dl+"の":""}×の解き直し${nr?`(全教科 ${nr}問)`:"はありません"}</button>
-  ${nr?`<div class="dredo"><span>教科ごとに:</span>${rs.map(s=>[s,drillRedoLeft(s,f,dy)]).map(([s,n])=>`<button class="btn sub" ${n?"":"disabled"} onclick="drillStart('redo',{sub:'${s}'${ro}})">🔁 ${esc(subLabel(s))}の×(${n}問)</button>`).join("")}</div>`:""}
-  ${nt?`<label class="dtoday"><input type="checkbox" ${drillIncToday?"checked":""} onchange="drillIncToday=this.checked;renderCurrent()"> 今日の×(${nt}問)も入れる<small>ふだんは、あした以降に出ます。テストの前の日など、今日のうちにやり直したい時に</small></label>`:""}
-  <div class="segs dsubs">${subs.map(s=>`<button class="${s===drillSub?"on":""}" onclick="drillSub='${s}';renderCurrent()">${esc(subLabel(s))}</button>`).join("")}</div>
-  ${subs.filter(s=>s===drillSub).map(s=>{const R=f?rg[s].pages:null,left=drillWorkLeft(s,R);
-   return `<div class="card"><div class="drhead"><h2>${esc(subLabel(s))}</h2><button class="btn ${left?"":"sub"}" ${left?"":"disabled"} onclick="drillStart('work',{sub:'${s}'${R?",range:1":""}})">▶ つづきから${left?`(${R?"範囲の":""}のこり${left}問)`:""}</button></div>
-    ${f&&!R?`<p class="note">この教科は、テスト範囲のワークのページが分からないので、全部出しています。</p>`:""}
-    ${X.books.filter(b=>b.subject===s).map(bk=>drillBookHtml(bk,R)).join("")}
-   </div>`;}).join("")}
-  <p class="note">ページの色:緑=ぜんぶ解いた、赤=×がのこっている、点線=まだ。「つづきから」は、まだ解いていない問題をページ順に出します。${f?"<br>テストが終わるまでは、テスト範囲のページだけが出ます。ほかのページは「ぜんぶ」で見られます。":""}<br>○だった問題をもう一度やりたい時は、<b>ページの札(p52など)をタップ</b>すると、そのページを全部もう一度解けます。</p>`;};
+ const s=drillSub,R=f?rg[s].pages:null,nx=drillNextPage(s,!!R),nq=nx?drillQCount(drillBuildQueue('work',{sub:s,...(R?{range:1}:{})})):0,pr=drillWorkProg(s,R);
+ const ps=drillPickList(),pn=ps.length?drillQCount(drillBuildQueue('page',{list:ps})):0;
+ el.innerHTML=`${top}
+  <div class="segs dsubs">${subs.map(x=>`<button class="${x===s?"on":""}" onclick="drillSub='${x}';renderCurrent()">${esc(subLabel(x))}</button>`).join("")}</div>
+  <div class="card"><div class="drhead"><h2>${esc(subLabel(s))}</h2><span class="dprog">${R?"範囲の":""}進み ${pr.a}/${pr.n}問</span></div>
+   <button class="btn wide big" ${nx?"":"disabled"} onclick="drillStart('work',{sub:'${s}'${R?",range:1":""}})">${nx?`▶ つづきから:次の1ページ p${nx.page}(${nq}問)`:`${R?"範囲の":""}まだ解いていない問題はありません`}</button>
+   <label class="dpick"><input type="checkbox" ${drillPick.on?"checked":""} onchange="drillPick.on=this.checked;if(!this.checked)drillPick.sel=[];renderCurrent()"> まとめてえらぶ<span class="note">(ページの札を押すと✓が付きます)</span></label>
+   ${f&&!R?`<p class="note">この教科は、テスト範囲のワークのページが分からないので、全部出しています。</p>`:""}
+   ${X.books.filter(b=>b.subject===s).map(bk=>drillBookHtml(bk,R)).join("")}
+  </div>
+  <p class="note">ページの色:緑=ぜんぶ解いた、赤=×がのこっている、点線=まだ。「次の1ページ」は、まだ解いていない問題が残っている、いちばん前のページを出します。${f?"<br>テストが終わるまでは、テスト範囲のページだけが出ます。ほかのページは「ぜんぶ」で見られます。":""}<br>○だった問題をもう一度やりたい時は、<b>ページの札(p52など)をタップ</b>すると、そのページを全部もう一度解けます。「この単元をぜんぶ」や「まとめてえらぶ」なら、何ページかを続けて解けます。</p>
+  ${drillPick.on&&ps.length?`<div style="height:74px"></div><div class="dpickbar"><button class="btn big" ${pn?"":"disabled"} onclick="drillPages(drillPickList())">▶ えらんだ${ps.length}ページを解く:${ps.map(x=>"p"+x[1]).join("・")}(${pn}問)</button></div>`:""}`;};
 
 /* --- 目次(ワークの目次の写真→Claude→返事を貼る)
  * bk.toc = [{no,title,from,to}](ワークのページ)。学校ドリルの一覧を単元ごとに並べるのに使う --- */
@@ -3780,7 +3914,7 @@ function examDayToggle(d){
 function examSchedHtml(e){
  const sk=Object.keys(e.sched||{}).sort();if(!sk.length)return "";
  const td=today();
- return `<div class="card"><h2>📅 日ごとの予定</h2><p class="note" style="margin-bottom:4px">毎日はじめに「①前日の× ②暗記15分」。そのあとに、この予定をやります(ホームの日課に出ます)。終わった日は □ でチェック。</p>
+ return `<div class="card"><h2>📅 日ごとの予定</h2><p class="note" style="margin-bottom:4px">毎日はじめに「①×の解き直し ②暗記15分」。そのあとに、この予定をやります(ホームの日課に出ます)。終わった日は □ でチェック。</p>
   <div class="exsched">${sk.map(d=>{
    const info=planDayInfo(d),dn=planDone(d),rs=info.rows.filter(r=>r.key[0]==="e"),n=rs.filter(r=>dn[r.key]).length;
    const full=rs.length>0&&n===rs.length,past=d<td,isT=d===td;
