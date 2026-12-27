@@ -436,6 +436,10 @@ body.hasTimer .sv-wrap{height:calc(var(--sv-h) - 50px)}
 .ainp:focus{outline:none;border-color:var(--mint)}
 .ainrow{display:flex;gap:6px;align-items:stretch}
 .ainrow .ainp{flex:1;min-width:0}
+.wbs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ainrow .ainp.wb{flex:1 1 84px;min-width:84px}
+.wgap{flex:none;font-weight:900;color:var(--sub,#7a8a90)}
+.wbnote{grid-column:1/-1;font-size:14px;line-height:1.5;padding:4px 0}
 .ainrow .atool{flex:0 0 auto;width:44px;font-size:22px;border:2px solid var(--line);border-radius:12px;background:#fff}
 .ainrow .atool.listening{background:#FDEBEB;border-color:var(--red);animation:micpulse 1s infinite}
 .chs{display:flex;gap:8px;flex-wrap:wrap}
@@ -2125,7 +2129,9 @@ const MANUAL=`## 全体
 - 横長の画面(パソコン・タブレット横向き)では左に写真、右に答える欄。縦長の画面(スマホ・タブレット縦向き)では上に写真、下に答える欄。写真は空いている高さいっぱいに大きく出て、答える欄はなるべくスクロールしないで済むように詰めてある(小問が6つ以上で欄が広い時は2列)。画面の向きを変えると、自動で問題に合わせ直す(自分で動かした後は、そのまま)。
 - 答える欄で小問ごとに答える。選択はタップ、語句・数・英文は入力、並べかえは語をタップして並べてから完成した文を自分で書く。答えたら「こたえあわせ」。
 - 入力の欄の横の🎤=声で入れる(1回話すと止まる。英語の問題は英語で聞き取る。数学は「エックス イコール マイナス 3」→x=-3 のように記号にする)。✍️=手書きで書いて「読み取る」(Claudeが読むのでAPIキーが要る。書きまちがいは直さずにそのまま読む)。どちらも入った字は欄の中で直せる。声で入れた英語は、つづりや大文字・ピリオドが自分で書いたものではないので、確かめてから「こたえあわせ」する。
-- 判定:全角・半角と空白の違いは気にしない。英語のコンマ・?・大文字、数学の符号と単位は判定に入る。まちがえると、自分の答えと正解を上下に並べ、違う文字に色が付く。
+- 判定:全角・半角、空白、「、」「,」「・」「/」、最後の「。」の違いは気にしない。英語の文を全部書く問題の . , ? と、英語の大文字、数学の符号と単位は判定に入る。
+- 英語の穴うめで空欄が2語以上の時は、1語ずつのマスが出る。空いている所の語だけを左から1マスに1語ずつ書く。「…」は、間に印刷された語がある所。スペースかEnterで次のマスへ進む。文を全部書く問題は、欄に「文をぜんぶ書く」と出る。
+- まちがえると、自分の答えと正解を上下に並べ、違う文字に色が付く。
 - 問題の写真の上に、直接書ける。写真のすぐ上の道具から選ぶ。「✋ 動かす」=写真を動かす(はじめはこれ)。「✏️ ペン」=自由に書く(円や曲線もこれで書く)。「📏 直線」=始まりの点と終わりの点をタップすると、まっすぐな線になる(なぞって引いてもよい。ほかの直線のはしの近くは、ぴったりくっつく)。「🧽 消しゴム」=さわった線が1本ずつ消える。「↩️ もどす」=1つ前にもどす。「全部消す」も「もどす」で戻せる。書く道具を選んでいる間も、2本指(マウスはホイール)で大きさと場所を変えられる。書いたものは、次の大問に進むと消える(保存されない)。ポメには渡らない。
 - 解く画面の✍️(手書きで入れる)は、問題が見えるように小さな窓で出る。上の緑の所をつかむと動かせて、右下の角(◢)をつかむと大きさを変えられる。
 - 式・記述・作図(図の上かノートに書く問題)は「答えを見る」で答えのページが出る。採点の目安を全部☑すると「○ できた」が押せる。
@@ -2906,12 +2912,34 @@ function drillNorm(s,type){
  if(type==="number")s=s.replace(/[−‐‑–—ー]/g,"-");
  if(type==="sentence"||type==="order")s=s.replace(/\s+/g," ").trim().replace(/\s+([,.?!])/g,"$1");
  else s=s.replace(/\s+/g,"");
- return s;}
+ return type==="choice"?s:drillPunct(s,type);}
+/** 句読点・区切りの違いは判定に入れない(「、」「,」「・」「/」、最後の「。」)。
+ *  数字どうしの間の . , / は意味が変わるので残す(1.5・(1,2)・3/4)。英語の文の . , ? は、テストで減点されるので判定に入れる */
+function drillPunct(s,type){
+ if(type==="number")return s.replace(/、/g,",").replace(/[。.]+$/,"");
+ if(type==="sentence"||type==="order")return /[ぁ-んァ-ヶ一-龠]/.test(s)?s.replace(/[、。]/g,""):s.replace(/、/g,",").replace(/。/g,".");
+ const t=s.replace(/[、。,.・\/!?]/g,(m,i)=>{
+  if(!/\d/.test(s[i-1]||"")||!/[-\d]/.test(s[i+1]||""))return "";
+  return m==="、"||m==="・"?",":m;});
+ return t||s;} // 記号だけが答えの問題は、そのまま比べる
 function drillAccepts(it){return [it.answer,...(it.alt||[]),...(drillData().alt[it.id]||[])].filter(x=>x!=null&&x!=="");}
 function drillMatch(it,a){
- const t=it.type==="choice"?"word":it.type,v=drillNorm(a,t);
+ const t=it.type,v=drillNorm(a,t);
  if(!v)return false;
  return drillAccepts(it).some(x=>drillNorm(x,t)===v);}
+/** 結果に出す「ほかの正解」:区切りや句読点だけが違うものは出さない */
+function drillAltShow(it){
+ const seen=new Set([drillNorm(it.answer,it.type)]);
+ return (it.alt||[]).filter(x=>{const n=drillNorm(x,it.type);if(seen.has(n))return false;seen.add(n);return true;});}
+/** 英語の穴うめで空欄が2語以上の問題:1語ずつのマスにする。戻り値は [{gap:前の語との間に印刷の語があるか}]。ほかの問題は null
+ *  離れた空欄の区切りは、answer か alt にある「What are / doing」の形から読む */
+function drillFill(it){
+ const X=drillIndex().items[it.id];
+ if(it.type!=="word"||!X||X.B.sub!=="eng"||!/^[\x20-\x7e‘’]+$/.test(it.answer||""))return null;
+ const flat=x=>x.replace(/\//g," ").trim().split(/\s+/).join(" "),f=flat(it.answer);
+ const src=[it.answer,...(it.alt||[])].find(x=>/\//.test(x)&&flat(x)===f)||it.answer;
+ const out=[];src.split("/").forEach((g,i)=>g.trim().split(/\s+/).filter(Boolean).forEach((w,j)=>out.push({gap:i>0&&j===0})));
+ return out.length>1?out:null;}
 /** 自分の答えと正解の、違う文字に色を付ける(共通部分=LCS以外に印) */
 function drillDiff(a,b){
  a=[...String(a||"")];b=[...String(b||"")];
@@ -3129,6 +3157,30 @@ function solveDraw(){
  closePad();dwReset();dwBar();
  if(VW.svView&&VW.svView.key===key)viewerRegion("svView",B.bl.region);else viewerSet("svView",key,B.bl.region);
  drawItems();}
+/** 入力欄にうすく出す書き方 */
+function inputHint(it){
+ if(it.type==="order")return "できた文を書こう";
+ const X=drillIndex().items[it.id];if(!X||X.B.sub!=="eng")return "答え";
+ if(it.type==="sentence")return "文をぜんぶ書く";
+ return it.type==="word"?(/^[\x20-\x7e‘’]+$/.test(it.answer||"")?"空らんの1語だけ":"日本語で"):"答え";}
+/* 英語の穴うめのマス */
+function wbSync(k){
+ const w=DS.cur.wb[k],a=w.some(x=>x.trim())?w.map(x=>x.trim()||"_").join(" "):"",h=qs("#inp_"+k);
+ DS.cur.ans[k]=a;if(h)h.value=a;}
+function wbInput(k,j,ev){
+ const w=DS.cur.wb[k],el=qs(`#wb_${k}_${j}`);if(!el)return;
+ if(j<w.length-1&&!(ev&&ev.isComposing)&&/\s/.test(el.value)){ // スペースを打ったら次のマスへ
+  const t=el.value.trim().split(/\s+/),nx=qs(`#wb_${k}_${j+1}`);el.value=t.shift()||"";
+  if(el.value){if(t.length)nx.value=(t.join(" ")+" "+nx.value).trim();nx.focus();w[j]=el.value;wbInput(k,j+1);}}
+ w[j]=el.value;wbSync(k);}
+function wbEnter(k,j){const nx=qs(`#wb_${k}_${j+1}`);if(nx)nx.focus();else drillJudge();}
+function wbSpread(k,v){ // 声・手書きで入った答えを、マスに分ける
+ // もう書いてある語があれば、空いているマスだけに入れる。全部うまっていれば、入れ直す
+ const w=DS.cur.wb[k],old=DS.cur.ans[k]||"",t=String(v).replace(old," ").split(/[\s,、/]+/).filter(x=>x&&x!=="_");
+ let at=w.map((x,j)=>x.trim()?-1:j).filter(j=>j>=0);if(!at.length)at=w.map((_,j)=>j);
+ at.forEach((j,n)=>{w[j]=(n<at.length-1?t[n]:t.slice(n).join(" "))||"";});
+ w.forEach((_,j)=>{const el=qs(`#wb_${k}_${j}`);if(el)el.value=w[j];});
+ wbSync(k);}
 function itemInputHtml(it,k){
  const c=DS.cur,v=c.ans[k]??"";
  if(c.judged[k])return "";
@@ -3141,7 +3193,12 @@ function itemInputHtml(it,k){
    <div class="btnrow"><button class="btn ok" ${all?"":"disabled"} onclick="drillSelf(${k},true)">○ できた</button><button class="btn sub" onclick="drillSelf(${k},false)">× まちがえた</button></div>
    ${rub.length&&!all?`<p class="note">ぜんぶ☑すると ○ が押せます</p>`:""}`;}
  const att=`autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"`;
- const inp=`<div class="ainrow"><input class="ainp" id="inp_${k}" ${att} value="${esc(v)}" placeholder="${it.type==="order"?"できた文を書こう":"答え"}" oninput="DS.cur.ans[${k}]=this.value" onkeydown="if(event.key==='Enter')drillJudge()"><button class="atool" title="声で入れる" onclick="ansVoice(${k},this)">🎤</button><button class="atool" title="手書きで入れる" onclick="openPad('inp_${k}')">✍️</button></div>`;
+ const tools=`<button class="atool" title="声で入れる" onclick="ansVoice(${k},this)">🎤</button><button class="atool" title="手書きで入れる" onclick="openPad('inp_${k}')">✍️</button>`;
+ const fl=drillFill(it);
+ if(fl){ // 1語ずつのマス。#inp_k(見えない欄)に、つないだ答えを入れておく(声・手書き・答え合わせはこの欄を使う)
+  const w=(c.wb||(c.wb={}))[k]||(c.wb[k]=fl.map(()=>""));
+  return `<div class="ainrow"><div class="wbs">${fl.map((x,j)=>`${x.gap?`<span class="wgap">…</span>`:""}<input class="ainp wb" id="wb_${k}_${j}" ${att} value="${esc(w[j])}" aria-label="${j+1}つ目の語" oninput="wbInput(${k},${j},event)" onchange="wbInput(${k},${j})" onkeydown="if(event.key==='Enter'&&!event.isComposing)wbEnter(${k},${j})">`).join("")}</div><input type="text" hidden id="inp_${k}" value="${esc(v)}" oninput="wbSpread(${k},this.value)">${tools}</div>`;}
+ const inp=`<div class="ainrow"><input class="ainp" id="inp_${k}" ${att} value="${esc(v)}" placeholder="${inputHint(it)}" oninput="DS.cur.ans[${k}]=this.value" onkeydown="if(event.key==='Enter')drillJudge()">${tools}</div>`;
  if(it.type==="order"){
   const o=c.order[k]||(c.order[k]={pool:shuffleArr((it.words||String(it.answer||"").replace(/[.?!,]/g,"").split(/\s+/)).filter(Boolean).map((w,i)=>({w,i}))),built:[]});
   return `<div class="ord">${o.built.length?o.built.map((x,j)=>`<button class="wchip on" onclick="drillOrd(${k},${j},false)">${esc(x.w)}</button>`).join(""):`<span class="note">下の語をタップして並べよう</span>`}</div>
@@ -3153,12 +3210,13 @@ function itemResultHtml(it,k){
  if(it.type==="self")return `<div class="res ng">× あした、もう一度</div>${it.exp?`<div class="exp">${esc(it.exp)}</div>`:""}`;
  const df=drillDiff(c.ans[k]||"",it.answer||"");
  return `<div class="res ng">×</div><div class="cmp"><div><small>あなた</small><span>${c.ans[k]?df.mine:"(空らん)"}</span></div><div><small>正解</small><span>${c.ans[k]?df.right:esc(it.answer||"")}</span></div></div>
-  ${(it.alt||[]).length?`<div class="note">ほかの正解:${it.alt.map(esc).join(" / ")}</div>`:""}${it.exp?`<div class="exp">${esc(it.exp)}</div>`:""}`;}
+  ${drillAltShow(it).length?`<div class="note">ほかの正解:${drillAltShow(it).map(esc).join(" / ")}</div>`:""}${it.exp?`<div class="exp">${esc(it.exp)}</div>`:""}`;}
 function drawItems(){
  const X=drillIndex(),e=drillEntry(),B=X.block[e.bid],its=drillItemsNow(),c=DS.cur;
  const autoLeft=its.some((it,k)=>it.type!=="self"&&!c.judged[k]),allDone=its.every((_,k)=>c.judged[k]);
  const box=qs("#svItems");box.classList.toggle("many",its.length>=6);
- box.innerHTML=its.map((it,k)=>`<div class="sv-item ${c.judged[k]?(c.ok[k]?"isok":"isng"):""}"><div class="sv-no">${esc(it.no||"("+(k+1)+")")}</div><div class="sv-body">${itemInputHtml(it,k)}${itemResultHtml(it,k)}</div></div>`).join("");
+ const fillNote=its.some((it,k)=>!c.judged[k]&&drillFill(it))?`<div class="wbnote">✏️ <b>1マスに1語</b>。空いている所の語だけを、左から順に書く(「…」は、間に印刷された語がある所)</div>`:"";
+ box.innerHTML=fillNote+its.map((it,k)=>`<div class="sv-item ${c.judged[k]?(c.ok[k]?"isok":"isng"):""}"><div class="sv-no">${esc(it.no||"("+(k+1)+")")}</div><div class="sv-body">${itemInputHtml(it,k)}${itemResultHtml(it,k)}</div></div>`).join("");
  qs("#svActs").innerHTML=`
    ${allDone?`<button class="btn big" onclick="drillNext()">次へ ▶</button>`:autoLeft?`<button class="btn big" onclick="drillJudge()">こたえあわせ</button>`:""}
    <div class="sv-small">
@@ -3449,6 +3507,9 @@ const DRILL_RULES=`あなたは「まなびば変換」です。中学生の学�
 - id は「教科-wページ-大問-小問の順番」で必ず付け、同じ問題なら毎回同じ id にする(取り込み直しても記録が引き継がれるため)。
 - type:choice(選択・記号。choices に記号の一覧を入れる)/order(英語の並べかえ。words に語の一覧、answer に完成した文)/word(語句・漢字)/number(数値・式の答え)/sentence(英文)/self(途中式・記述・作図など、ノートに書いて自分で判定するもの。rubric に採点の目安を2〜4個)。
 - answer は解答ページのとおりに。英語のコンマ・「?」・大文字、数学の符号と単位もそのまま書く。alt には、正解として認めてよい別の書き方を入れる。
+- 英語の穴うめ(word)で空欄がいくつもある時は、入る語を左から書き、間に印刷された語がある所を「 / 」で区切る(例:What are / doing)。アプリが1語ずつのマスにする。並んだ空欄は半角スペースで区切る。
+- 「すべて選ぶ」問題は choice にせず word にして、answer を「ア,イ,エ」、alt に別の順番を入れる。
+- page は必ず数字1つにする(見開きは、問題のあるページの番号)。
 - exp は解答ページに解説があれば短く入れる。
 - 手書きの書き込み(丸つけ・答えの書き込み)は無視する。
 - べき乗は上付き文字(5²など)を使う。`;
