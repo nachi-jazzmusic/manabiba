@@ -301,6 +301,13 @@ body.hasTimer main{padding-top:calc(var(--bar-h) + 66px)}
 .prow{display:flex;align-items:stretch;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:8px 12px 8px 8px}
 .prow.next{border-color:var(--mint);background:var(--mint-soft);box-shadow:0 0 0 3px rgba(95,181,151,.25)}
 .prow.done{opacity:.55}
+.carry{background:#FFF8EC;border:1.5px solid #E8B84B;border-radius:18px;padding:10px;margin-bottom:14px}
+.carry h2{font-size:16px;margin:0 0 2px}
+.carry .note{margin:0 0 8px}
+.carry .prow .from{display:inline-block;background:#F6E3B8;color:#7a5200;border-radius:8px;padding:0 7px;margin-right:5px;font-size:12px;font-weight:700}
+.carry details>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 4px 2px}
+.carry details>.prows{margin-top:8px}
+.wkt .btn{margin-left:6px}
 .pchk{flex:none;width:56px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:28px;font-weight:900;color:var(--mint);align-self:center}
 .prow.done .pchk{background:var(--mint);border-color:var(--mint);color:#fff}
 .exbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:#FDF6E3;border:1.5px solid #E8B84B;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-family:var(--disp);font-weight:900;font-size:15px;text-align:left}
@@ -1810,7 +1817,8 @@ function ctxSummary(){
 function ctxPlanDrill(){
  let s="";
  try{const info=planDayInfo(today()),dn=planDone(today());
-  s+="\n今日の日課:"+DAY_TYPES[info.type]+(info.main?"・メイン教科 "+info.mn:"")+(info.rows.length?"。"+info.rows.map(r=>r.no+r.title+(dn[r.key]?"(済)":"")).join(" "):"");}catch(e){}
+  s+="\n今日の日課:"+DAY_TYPES[info.type]+(info.main?"・メイン教科 "+info.mn:"")+(info.rows.length?"。"+info.rows.map(r=>r.no+r.title+(dn[r.key]?"(済)":"")).join(" "):"");
+  const cr=planCarry().filter(r=>!r.done);if(cr.length)s+="\n前の日の残り:"+cr.map(r=>mdOf(r.from)+"の「"+r.title+"」").join(" ");}catch(e){}
  try{const X=drillIndex(),xs=Object.keys(X.items).filter(id=>drillState(id)==="x").slice(0,8);
   s+="\n学校ドリルで×が残っている問題:"+(xs.length?xs.map(id=>{const x=X.items[id],l=drillLast(id);return subLabel(x.B.sub)+" "+x.B.book.workbook+" p"+x.B.page+" "+(x.B.bl.no||"")+(x.it.no||"")+"(本人の答え「"+l.a+"」/正解「"+(x.it.answer||"")+"」)";}).join(" / "):"なし");}catch(e){}
  try{const e=examActive();if(e){
@@ -2216,11 +2224,15 @@ const MANUAL=`## 全体
 - メイン教科は、「通常」の日ごとに 国語→数学→社会→理科→英語→数学 の順で回る(暗記＋直し・暗記のみ・休みの日は順番が進まない)。
 - テスト日の前は、テストの前日に終わるよう1期→2期→3期と自動で切り替わる(初期値は5日・5日・3日)。日数は「通常」の日だけで数える(暗記のみ・暗記＋直し・休み・テストの日は数えず、その分だけ前の日へ繰り上がる)。2日続くテストは、両方の日をテスト日として登録する。③スタサプはテスト対策の講座、④⑤は期ごとの中身(1期=検査とワーク1回目、2期=解き直し1回目、3期=解き直し2回目と模擬テスト)に変わる。
 
+- 前の日の残り:その日だけの予定(日ごとの予定の行・自宅テストの日の行)で、チェックが付かないまま日が変わったものは、次の日からホームの一番上の「🔁 前の日の残り」に自動で出る。自宅テストが先、あとは古い順に3つまで見えて、それより多い分は「ほか◯つを見る」で開く。「▶ はじめる」「□」は今日の行と同じ。本当は終わっていてチェックを忘れただけなら □ を押す。チェックは元の日に付く。残った分は、次の日にまた出る(14日たつと消える)。休みの日と自宅テストの日は、閉じた形で出る(やらなくてよい)。
+- 残りに入らないもの:毎日・毎週くり返す行(×の解き直し・暗記・スタサプ・学校ワーク・直し・日曜の計算10分・きょうのできごと)と、同じ名前の行が今日やこの先の予定にもあるもの(音楽の練習など)。
+- 残りをやらなくてよくなった時は、保護者モード→今日と今週の「🔁 前の日の残り」で「もうやらない」を押すと出なくなる。
+
 ## 自宅テスト・計算10分
 - 週1回の「計算10分」(日曜)と月1回の「自宅テスト」のプリントは、Claudeが毎月作って、まなびばの中(tests フォルダ)に入れる。保護者がファイルを入れる作業は無い。
 - ホームの下の「🧪 自宅テスト・計算10分(確かめ問題・過去分もここ)」と、保護者モードの「自宅テスト・計算10分(確かめ問題もここ)」から開く。上から「今週・今月」「確かめ問題」「これまで」の順に、プリントと結果が出る。
 - 確かめ問題は、ワークの×をClaudeに送った時に、Claudeがその×から作るプリント。Claudeがまなびばの中に入れるので、保護者がファイルを入れる作業は無い。日課には自動で出ない(やりたい日に開く)。香凜さんが自分で丸つけして、正解の数を入れる。まだやっていないものが上に出る。
-- 日課の「計算10分」の行をタップすると今週の1枚、自宅テストの日の①②の行をタップすると今月の自宅テストが開く。
+- 日課の「計算10分」の行をタップすると今週の1枚、自宅テストの日の①②の行をタップすると今月の自宅テストが開く。日ごとの予定の行も、名前に「自宅テスト」「計算10分」が入っていれば同じように開く。前の日の残りからは、元の日の回が開く。
 - プリントは画面で開いて、答えはノートに書いてよい(印刷は紙でやりたい時だけ)。答えは、テストの画面の下の「📕 答えを開く(丸つけ用)」と一覧の「答え」から、香凜さんの画面でも開ける(紙のドリルと同じく、答えを見て写さない約束)。計算10分は香凜さんが自分で丸つけ、自宅テストはおうちの人が丸つけ。
 - 丸つけしたら、計算10分と確かめ問題は正解の数とかかった分、自宅テストは教科ごとの点・☆の数・空欄の数を入れて「記録する」。日課から開いた時、または保護者モードから今日の分を記録した時は、その行(計算10分/②丸つけ)に自動でチェックが付く。計算10分の「かかった分」は、日課のタイマーが動いていれば始めてからの分が自動で入る(直せる)。
 - 「📋 Claudeに送る結果をコピー」で、まだ送っていない結果を文字でコピーできる。Claudeのチャットに貼ると、次のテストに反映される。
@@ -2531,6 +2543,8 @@ function planMemoOf(type,main,iso){
   if(main==="sci")return{label:"理科",sub:"sci"};
   return{label:"英単語",sub:"eng"};}
  return dateOf(iso).getDate()%2?{label:"漢字",sub:"jpn"}:{label:"英単語",sub:"eng"};}
+/** 日ごとの予定の行をタップした時の動き。名前に「自宅テスト」「計算10分」が入る行は、そのプリントの画面を開く */
+const schedAct=s=>s.act==="drill"?"drill":/自宅テスト/.test(s.title)?"hometest":/計算10分/.test(s.title)?"calc":"none";
 const CIRC="①②③④⑤⑥⑦⑧⑨⑩⑪⑫";
 function planDayInfo(iso){
  let type=planTypeOf(iso);
@@ -2544,7 +2558,7 @@ function planDayInfo(iso){
  const M={key:"memo",no:"②",title:"暗記",hint:memo.label+"の暗記カード",min:15,act:"cards",sub:memo.sub};
  if(sc&&sc.length&&type!=="hometest"){ // 自宅テスト日は、テスト・丸つけ・直しだけにする
   rows.push(X,M);
-  sc.forEach((s,i)=>rows.push({key:"e"+(i+1),no:CIRC[i+2]||"・",title:s.title,hint:s.hint,min:s.min,act:s.act==="drill"?"drill":"none"}));
+  sc.forEach((s,i)=>rows.push({key:"e"+(i+1),no:CIRC[i+2]||"・",title:s.title,hint:s.hint,min:s.min,act:schedAct(s)}));
  }else if(type==="hometest"){ // 月1回の自宅テストの日(カレンダーで保護者が決める)
   rows.push(
    {key:"ht",no:"①",title:"自宅テスト",hint:"タップで問題が開く。時間をはかって、決まり4つを守る",min:50,act:"hometest"},
@@ -2570,12 +2584,54 @@ function planDayInfo(iso){
  rows.forEach((r,i)=>{r.no=CIRC[i]||"・";}); // 行の番号は並び順でふり直す
  return {iso,type,main,mn,phase:ph.phase,left:ph.left,rows};}
 const planDone=iso=>planInit().done[iso]||{};
+/** 前の日の残りの行のkeyは「c:元の日付:元のkey」。元の日付と元のkeyに分ける(ふつうの行はそのまま) */
+const planKeyOf=(iso,key)=>{const m=/^c:(\d{4}-\d{2}-\d{2}):(.+)$/.exec(key||"");return m?{iso:m[1],key:m[2],carry:true}:{iso,key,carry:false};};
+/** その日の行を1つ探す(前の日の残りの行も探せる) */
+function planFindRow(iso,key){
+ const k=planKeyOf(iso,key),r=planDayInfo(k.iso).rows.find(x=>x.key===k.key);
+ return r&&k.carry?{...r,key,no:"🔁",from:k.iso}:r;}
+const planIsDone=(iso,key)=>{const k=planKeyOf(iso,key);return !!planDone(k.iso)[k.key];};
 function planMark(iso,key,on){
- const p=planInit();
+ const p=planInit(),k=planKeyOf(iso,key);
+ iso=k.iso;key=k.key;
  if(!p.done[iso])p.done[iso]={};
- if(on)p.done[iso][key]=true;else delete p.done[iso][key];
+ if(on)p.done[iso][key]=k.carry?today():true; /* 残りをやった時は、やった日を入れる(その日のうちは「済み」で見せるため) */
+ else delete p.done[iso][key];
  if(!Object.keys(p.done[iso]).length)delete p.done[iso];
  save("plan");}
+/* --- 前の日の残り ---
+ * その日にしか出ない予定(日ごとの予定の行・自宅テストの日の行)は、チェックが付かないまま日が変わると二度と出なかった。過ぎた日のチェックなしの行を集めて、ホームの一番上に出す。
+ * 新しい記録は作らず、毎回 D.plan.done(元の日のチェック)から計算する。チェックは元の日に付く。D.plan.skip={日付:{行:true}}=保護者が「もうやらない」にした行。
+ * 毎日・毎週くり返す行(×の解き直し・暗記・スタサプ・学校ワーク・日曜の計算10分・きょうのできごと)は、次の日にも出るので残りに入れない */
+const CARRY_DAYS=14,CARRY_SHOW=3;
+const carryCan=r=>(/^e\d+$/.test(r.key)||/^ht/.test(r.key))&&!/×の解き直し/.test(r.title)&&!/^(直し|休憩)/.test(r.title.trim());
+/** その行のテストに、もう結果が入っているか(「直し」の行は結果だけでは終わりにしない) */
+const carryTested=(d,r)=>{
+ if((r.act!=="hometest"&&r.act!=="calc")||r.key==="htfix"||(/^e/.test(r.key)&&/直し/.test(r.title)))return false;
+ const t=r.act==="calc"?testsCurCalc(d):testsCurHome(d);return !!(t&&testsRec(r.act,t.id));};
+function planCarry(){
+ const td=today(),p=planInit(),out=[],later=new Set(); // later=その後の日(今日・これからも含む)に同じ名前で出る行
+ const sc=((examActive()||{}).sched)||{},last=Object.keys(sc).sort().pop()||td;
+ const end=last>addDaysIso(td,CARRY_DAYS)?last:addDaysIso(td,CARRY_DAYS);
+ for(let d=end;d>=td;d=addDaysIso(d,-1))if(d===td||sc[d]||planTypeOf(d)==="hometest")planDayInfo(d).rows.forEach(r=>later.add(r.title));
+ const from=addDaysIso(td,-CARRY_DAYS);
+ for(let d=addDaysIso(td,-1);d>=from&&d>=p.anchor;d=addDaysIso(d,-1)){
+  const rows=planDayInfo(d).rows,dn=planDone(d),sk=(p.skip||{})[d]||{},hit=[];
+  rows.forEach(r=>{
+   if(!carryCan(r)||later.has(r.title)||sk[r.key])return;
+   const v=dn[r.key];
+   if(v?v!==td:carryTested(d,r))return;
+   hit.push({...r,key:"c:"+d+":"+r.key,no:"🔁",from:d,done:!!v});});
+  rows.forEach(r=>later.add(r.title));
+  out.unshift(...hit);}
+ const isT=r=>r.act==="hometest"||/:ht/.test(r.key); // 自宅テストが先、あとは古い日の順
+ return [...out.filter(isT),...out.filter(r=>!isT(r))];}
+function planCarrySkip(key){
+ const k=planKeyOf(today(),key),p=planInit();
+ if(!confirm("この残りを、もう出さないようにします。よろしいですか?"))return;
+ if(!p.skip)p.skip={};(p.skip[k.iso]=p.skip[k.iso]||{})[k.key]=true;
+ if(p.timer&&p.timer.key===key)p.timer=null;
+ save("plan");planTimerRender();renderCurrent();}
 const planCount=info=>{const dn=planDone(info.iso);return{n:info.rows.filter(r=>dn[r.key]).length,all:info.rows.length};};
 
 /* --- 時間の目安タイマー(行をタップすると始まる。時間が来たらやさしい音。時間で区切り、きりのいい所でおわる。学校ドリルは今の大問でおわり=drillStopGate) --- */
@@ -2612,14 +2668,14 @@ const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(
 /** 今日のタイマーが学校ドリルの行のもので、時間が来ていれば true */
 function drillTimeUp(){
  const t=D.plan.timer;if(!t||t.date!==today()||t.endsAt>Date.now())return false;
- const r=planDayInfo(t.date).rows.find(x=>x.key===t.key);return !!r&&r.act==="drill";}
+ const r=planFindRow(t.date,t.key);return !!r&&r.act==="drill";}
 function planTimerRender(){
  const bar=qs("#timerbar"),t=planInit().timer;
  if(t&&t.date!==today()){D.plan.timer=null;save("plan");}
  const tt=D.plan.timer;
  document.body.classList.toggle("hasTimer",!!tt);
  if(!tt){bar.innerHTML="";return;}
- const info=planDayInfo(tt.date),r=info.rows.find(x=>x.key===tt.key);
+ const r=planFindRow(tt.date,tt.key);
  const nm=r?(r.no+" "+r.title):"";
  const left=tt.endsAt-Date.now();
  bar.classList.toggle("up",left<=0);
@@ -2644,8 +2700,8 @@ function planOpenCards(sub,key){
  if(!pick){toast("この教科の暗記カードはまだありません。ほかの方法でやって、チェックを付けてね");return;}
  cardsSub=pick;PLAN_FROM={key,got:false};goTab("cards",true);}
 function planRowGo(key){
- const iso=today(),info=planDayInfo(iso),r=info.rows.find(x=>x.key===key);if(!r)return;
- if(r.key!=="neta-day"&&r.key!=="neta-month"&&!planDone(iso)[key])planTimerStart(iso,key,r.min);
+ const iso=today(),r=planFindRow(iso,key);if(!r)return;
+ if(r.key!=="neta-day"&&r.key!=="neta-month"&&!planIsDone(iso,key))planTimerStart(iso,key,r.min);
  if(r.act==="cards")planOpenCards(r.sub,key);
  else if(r.act==="neta-day")goTo("neta");
  else if(r.act==="neta-review")goTo("neta-review");
@@ -2656,7 +2712,7 @@ function planRowGo(key){
  else if(r.act==="drill"){drillMode=r.key==="x"||/×の解き直し/.test(r.title)?"redo":"work";goTab("drill");} // 学校ドリルの画面を開く(「×の解き直し」=×の解き直し、ほか=ワークを進める。終わったら□で自分でチェック)
  renderCurrent();}
 function planToggle(key){
- const iso=today(),on=!planDone(iso)[key];
+ const iso=today(),on=!planIsDone(iso,key);
  if(key==="neta-day"){
   goTo("neta");return;
  }
@@ -2676,6 +2732,7 @@ function planCardsFinished(){
 function cardsExit(){if(PLAN_FROM){PLAN_FROM=null;goTab("home");}else goBack();}
 
 /* --- ホーム:今日の日課 --- */
+let carryOpen=false; // 「前の日の残り」の「ほか◯つ」を開いているか(画面用・保存しない)
 RENDER.home=function(){
  const iso=today(),info=planDayInfo(iso),dn=planDone(iso),cnt=planCount(info);
  const next=info.rows.find(r=>!dn[r.key]);
@@ -2694,22 +2751,34 @@ RENDER.home=function(){
    return `<div class="prun"><span class="st">${left>0?'<i class="tb-dot"></i>計測中':"🔔"}</span><b id="prowCount">${left>0?mmss(left):"時間です"}</b><button onclick="planTimerDone()">✓ おわった</button></div>`;}
   if(noTimer(r.key))return `<button class="pgo" onclick="planRowGo('${r.key}')">▶ ひらく</button>`;
   return `<button class="pgo" onclick="planRowGo('${r.key}')">▶ はじめる<small>${r.min}分</small></button>`;};
- if(next)body=`<div class="prows">${info.rows.map(r=>{
-   const d=!!dn[r.key],run=!d&&tm&&tm.key===r.key;
-   return `<div class="prow ${d?"done":""} ${r.key===next.key?"next":""} ${run?"run"+(tm.endsAt<=Date.now()?" up":""):""}">
+ const rowHtml=(r,d,nx)=>{
+   const run=!d&&tm&&tm.key===r.key;
+   return `<div class="prow ${d?"done":""} ${nx?"next":""} ${run?"run"+(tm.endsAt<=Date.now()?" up":""):""}">
     <button class="pchk" onclick="planToggle('${r.key}')" aria-label="チェック">${d?"✓":""}</button>
-    <button class="pmain" onclick="planRowGo('${r.key}')"><b>${r.no} ${esc(r.title)}</b><small>${esc(r.hint)}</small></button>
-    ${right(r,d)}</div>`;}).join("")}</div>
+    <button class="pmain" onclick="planRowGo('${r.key}')"><b>${r.no} ${esc(r.title)}</b><small>${r.from?`<span class="from">${mdOf(r.from)}(${WDAY[dowOf(r.from)]})の分</span>`:""}${esc(r.hint)}</small></button>
+    ${right(r,d)}</div>`;};
+ // 前の日の残り:今日の日課の上に出す。休みの日・自宅テストの日は閉じておく
+ const cr=planCarry(),crLeft=cr.filter(r=>!r.done),rest=info.type==="off"||info.type==="hometest";
+ const crNext=!rest&&crLeft.length?crLeft[0].key:null;
+ let carry="";
+ if(cr.length){
+  const show=rest?[]:[...crLeft.slice(0,CARRY_SHOW),...cr.filter(r=>r.done)],more=rest?cr:crLeft.slice(CARRY_SHOW);
+  const list=a=>`<div class="prows">${a.map(r=>rowHtml(r,r.done,r.key===crNext)).join("")}</div>`;
+  carry=`<div class="carry"><h2>🔁 前の日の残り${crLeft.length?"("+crLeft.length+"つ)":"は、ぜんぶ終わり✓"}</h2>
+   ${crLeft.length?`<p class="note">${rest?(info.type==="off"?"今日は休みなので、やらなくてOK。次の日にまた出ます。":"今日は自宅テストの日なので、あとでOK。次の日にまた出ます。"):"上から順に、1つずつ。もう終わっていたら □ を押してね。残っても、次の日にまた出ます。"}</p>`:""}
+   ${show.length?list(show):""}
+   ${more.length?`<details${carryOpen?" open":""} ontoggle="carryOpen=this.open"><summary>${rest?"見る":"ほか"+more.length+"つを見る"}</summary>${list(more)}</details>`:""}</div>`;}
+ if(next)body=`<div class="prows">${info.rows.map(r=>rowHtml(r,!!dn[r.key],!crNext&&r.key===next.key)).join("")}</div>
    <p class="note" style="text-align:center;margin-top:10px">「▶ はじめる」を押すとタイマーが動きます(行の文字をタップしても同じ)。□ はチェック。時間が来たら、きりのいい所でおわりにします。</p>`;
  else body=`<div class="prows">${info.rows.map(r=>`<div class="prow done"><span class="pchk">✓</span><div class="pmain"><b>${r.no} ${esc(r.title)}</b></div></div>`).join("")}</div>
-   <div class="card" style="text-align:center;background:var(--mint-soft);border-color:var(--mint)"><div style="font-size:42px">🎉</div><h2>今日はおわり!</h2><p class="note">よくがんばりました。</p></div>`;
+   <div class="card" style="text-align:center;background:var(--mint-soft);border-color:var(--mint)"><div style="font-size:42px">🎉</div><h2>${crNext?"今日の分はおわり!":"今日はおわり!"}</h2><p class="note">よくがんばりました。</p></div>`;
  const ex=examActive();let exb="";
  if(ex){const lf=examSubsLeft(ex),hot=lf.some(s=>{const d=examDue(ex,s);return d&&daysBetween(today(),d)<=2;});
   exb=`<button class="exbtn ${hot?"hot":""}" onclick="goTo('exam')">📝 テスト範囲・提出物<span>${ex.subs.length?(lf.length?"提出物 のこり"+lf.length+"件"+(hot?"(もうすぐ締切)":""):"提出物 ぜんぶ終わり✓"):"範囲を見る"} ▶</span></button>`;}
  const okCards=(D.neta.cards||[]).filter(c=>c.status==="ok").length;
  const netaLink=`<button class="neta-link" onclick="goTo('neta-cards')">📖 香凜の面接ネタ帳<span> ${okCards}枚 ▶</span></button>`;
  const testsLink=`<button class="neta-link" onclick="goTo('tests')">🧪 自宅テスト・計算10分<span>(確かめ問題・過去分もここ) ▶</span></button>`;
- qs("#s-home").innerHTML=head+exb+body+netaLink+testsLink;};
+ qs("#s-home").innerHTML=head+exb+carry+body+netaLink+testsLink;};
 
 /* --- 自宅テスト・計算10分 ---
  * プリント(PDF)と一覧は tests/ フォルダ(tests/tests.js の window.MANABIBA_TESTS)。Claudeが毎月足す。アプリ本体は触らない。
@@ -2718,12 +2787,12 @@ RENDER.home=function(){
 const testsList=()=>{const t=window.MANABIBA_TESTS||{};return{calc:Array.isArray(t.calc)?t.calc:[],hometest:Array.isArray(t.hometest)?t.hometest:[],check:Array.isArray(t.check)?t.check:[]};};
 const testsIsParent=()=>document.body.classList.contains("parent");
 /** 今週の計算10分:日付が今日以前で一番新しい1枚(まだ無ければ一番先の1枚) */
-function testsCurCalc(){
- const a=testsList().calc.slice().sort((x,y)=>x.date<y.date?-1:1),td=today();
+function testsCurCalc(iso){ // iso=その日の時点(省略=今日)
+ const a=testsList().calc.slice().sort((x,y)=>x.date<y.date?-1:1),td=iso||today();
  const past=a.filter(x=>x.date<=td);return past.length?past[past.length-1]:(a[0]||null);}
 /** 今月の自宅テスト:月が今月以前で一番新しい回(まだ無ければ一番先の回) */
-function testsCurHome(){
- const a=testsList().hometest.slice().sort((x,y)=>x.month<y.month||(x.month===y.month&&x.no<y.no)?-1:1),mo=today().slice(0,7);
+function testsCurHome(iso){ // iso=その日の時点(省略=今日)。残りの行からは、元の月の回を開く
+ const a=testsList().hometest.slice().sort((x,y)=>x.month<y.month||(x.month===y.month&&x.no<y.no)?-1:1),mo=(iso||today()).slice(0,7);
  const past=a.filter(x=>x.month<=mo);return past.length?past[past.length-1]:(a[0]||null);}
 /** 今日の日課で、このテストに当たる行のkey(無ければnull)。保護者モードから記録してもチェックを付けるため */
 function testsTodayKey(kind,id){
@@ -2731,6 +2800,12 @@ function testsTodayKey(kind,id){
  const cur=kind==="calc"?testsCurCalc():testsCurHome();if(!cur||cur.id!==id)return null;
  const keys=planDayInfo(today()).rows.map(r=>r.key);
  const k=kind==="calc"?"calc":"htmark";return keys.includes(k)?k:null;}
+/** 自宅テスト・計算10分の結果を入れた時にチェックする、日ごとの予定の行(今日の分と、前の日の残り)。「直し」の行は本人がやってから付ける */
+function testsSchedKeys(kind,id){
+ const iso=today();
+ return [...planDayInfo(iso).rows.filter(r=>/^e\d+$/.test(r.key)),...planCarry().filter(r=>!r.done)].filter(r=>{
+  if(r.act!==kind||/直し/.test(r.title))return false;
+  const d=r.from||iso,t=kind==="calc"?testsCurCalc(d):testsCurHome(d);return !!t&&t.id===id;}).map(r=>r.key);}
 /** 計算10分:今日のタイマーが動いていれば、始めてからの分(かかった分の初期値) */
 function testsTimerMin(t){
  const tm=D.plan&&D.plan.timer;if(!tm||tm.date!==today()||tm.key!=="calc"||!t||testsTodayKey("calc",t.id)!=="calc")return"";
@@ -2738,7 +2813,7 @@ function testsTimerMin(t){
 let TEST_SEL=null; // {kind,id,from} 開いているテスト(画面用・保存しない)。from=日課の行のkey
 function testsOpen(kind,id,from){TEST_SEL={kind,id,from:from||null};goTo("ttest");}
 function testsOpenFromRow(act,key){
- const t=act==="calc"?testsCurCalc():testsCurHome();
+ const d=planKeyOf(today(),key).iso,t=act==="calc"?testsCurCalc(d):testsCurHome(d);
  if(!t){toast("まだプリントが入っていません。Claudeが入れるまで、紙のプリントでやってね");renderCurrent();return;}
  testsOpen(act,t.id,key);}
 function testsPdf(url){if(url)window.open(url,"_blank","noopener");}
@@ -2808,14 +2883,16 @@ function testsSave(){
  if(S.kind!=="hometest"){if(v("t_ok")===""){toast("正解の数を入れてね");return;}rec={ok:n("t_ok"),min:n("t_min"),wrong:v("t_wrong")};}
  else{const sc={};(t.subs||[]).forEach(([s],i)=>{sc[s]=n("t_s"+i);});rec={sc,star:n("t_star"),blank:n("t_blank"),memo:v("t_memo")};}
  rec.at=new Date().toISOString();rec.sent=false;
+ const sk=S.kind==="check"?[]:testsSchedKeys(S.kind,t.id); // 結果を保存する前に探す(保存すると「済み」になって残りから外れるため)
  D.tests[S.kind][t.id]=rec;save("tests");
  // 日課の行から開いた時、または今日の分の時は、その行にチェック。自宅テストは結果を入れる=②丸つけが済んだ、なので②に付ける(①は本人がタイマーの✓で付ける)
  const key=S.kind==="hometest"?(testsTodayKey(S.kind,t.id)||(S.from==="htmark"?S.from:null)):(S.from||testsTodayKey(S.kind,t.id));
- if(key){
-  const iso=today();planMark(iso,key,true);
-  const tm=D.plan.timer;if(tm&&tm.date===iso&&tm.key===key){D.plan.timer=null;save("plan");planTimerRender();}}
- if(S.from){toast("✅ 記録して、日課にチェックを付けました");TEST_SEL=null;goTab("home");return;}
- toast(key?"✅ 記録して、今日の日課にチェックを付けました":"記録しました");renderCurrent();}
+ const keys=[...new Set([key,...sk].filter(Boolean))];
+ keys.forEach(k=>{
+  const iso=today();planMark(iso,k,true);
+  const tm=D.plan.timer;if(tm&&tm.date===iso&&tm.key===k){D.plan.timer=null;save("plan");planTimerRender();}});
+ if(S.from){toast(keys.length?"✅ 記録して、日課にチェックを付けました":"✅ 記録しました");TEST_SEL=null;goTab("home");return;}
+ toast(keys.length?"✅ 記録して、日課にチェックを付けました":"記録しました");renderCurrent();}
 /** Claudeに送る結果:まだ送っていない分(無ければ全部)を文字にしてコピーし、送った印を付ける */
 function testsCopy(){
  const L=testsList(),lines=[],marks=[];
@@ -2900,10 +2977,12 @@ RENDER.week=function(){
    <div><span class="chip t-${info.type}">${DAY_TYPES[info.type]}</span>${info.main?`<span class="chip main">${esc(info.mn)}</span>`:""}</div>
    <div class="wmarks">${info.rows.map(r=>`<span class="wm ${dn[r.key]?"on":""}" title="${esc(r.title)}">${dn[r.key]?"✓":"・"}</span>`).join("")}</div>
    <div class="wc">${info.rows.length&&!fut?c.n+"/"+c.all:""}</div></div>`;};
- const info=planDayInfo(td),dn=planDone(td);
+ const info=planDayInfo(td),dn=planDone(td),cr=planCarry().filter(r=>!r.done);
  qs("#s-week").innerHTML=`
   <div class="card"><h2>今日 ${mdOf(td)}(${WDAY[dowOf(td)]})</h2>
    ${info.rows.length?info.rows.map(r=>`<div class="wkt ${dn[r.key]?"on":""}">${dn[r.key]?"✅":"⬜"} ${r.no} ${esc(r.title)} <small>${esc(r.hint)}</small></div>`).join(""):`<p class="note">今日の日課はありません(${DAY_TYPES[info.type]})。</p>`}</div>
+  ${cr.length?`<div class="card"><h2>🔁 前の日の残り</h2>${cr.map(r=>`<div class="wkt">⬜ ${mdOf(r.from)} ${esc(r.title)} <button class="btn sub sm" onclick="planCarrySkip('${r.key}')">もうやらない</button></div>`).join("")}
+   <p class="note" style="margin-top:8px">終わるまで、ホームの一番上に出ます(${CARRY_DAYS}日たつと消えます)。やらなくてよいものは「もうやらない」を押すと出なくなります。</p></div>`:""}
   <div class="card"><h2>今週</h2>${days.map(row).join("")}
    <p class="note" style="margin-top:8px">✓=チェックずみ。左から①②…の順です。ドリルの×は下に出ます。</p></div>`;};
 Object.assign(TITLES,{cal:"📅 カレンダー",week:"📊 今日と今週"});
