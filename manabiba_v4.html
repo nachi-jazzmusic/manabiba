@@ -761,7 +761,7 @@ const KV_DEFAULTS=()=>({
   1:"新年・書き初め",2:"定期テスト",3:"学年のまとめ・後輩",4:"新しいクラス・委員決め",
   5:"体育祭・部活の新チーム",6:"定期テスト",7:"夏の大会・夏休み",8:"夏休み・練習",
   9:"文化祭・新人戦",10:"合唱・校外学習",11:"定期テスト・新人戦",12:"冬休み・大掃除"}},
- tests:{calc:{},hometest:{}},          // 自宅テスト・計算10分の結果(id→結果)。プリント自体は tests/ フォルダ
+ tests:{calc:{},hometest:{},check:{}}, // 自宅テスト・計算10分・確かめ問題の結果(id→結果)。プリント自体は tests/ フォルダ
  meta:{}                               // 引き継ぎの記録など
 });
 let D=KV_DEFAULTS();
@@ -777,7 +777,7 @@ async function loadAll(){
  D.neta.asks=Array.isArray(D.neta.asks)?D.neta.asks:[];
  D.neta.season={...def.neta.season,...(D.neta.season||{})};
  D.tests=D.tests&&typeof D.tests==="object"?D.tests:def.tests;
- D.tests.calc=D.tests.calc||{};D.tests.hometest=D.tests.hometest||{};}
+ D.tests.calc=D.tests.calc||{};D.tests.hometest=D.tests.hometest||{};D.tests.check=D.tests.check||{};}
 async function save(key){
  try{await dbPut("kv",key,D[key]);}
  catch(e){toast("保存できませんでした:"+e.message);}}
@@ -922,7 +922,7 @@ function toggleParent(){
  document.body.classList.add("parent");nav=["parent"];show();}
 const PINTRO={
  week:["v","👀 見るだけ","<b>今日、香凜さんが日課をどこまでやったか</b>と、ドリルの×を確認する画面です。いつ:毎晩、寝る前に。"],
- tests:["v","👀 見るだけ","<b>自宅テスト・計算10分</b>のプリント・答え・結果をまとめて見る画面です。紙に印刷しなくても、画面で開いてノートに解けます。いつ:テストの日の前と、丸つけの後。"],
+ tests:["v","👀 見るだけ","<b>自宅テスト・計算10分・確かめ問題</b>のプリント・答え・結果をまとめて見る画面です。紙に印刷しなくても、画面で開いてノートに解けます。いつ:テストの日の前と、丸つけの後。"],
  netaParent:["v","👀 見るだけ","香凜さんの<b>面接ネタ帳を見る・書き出す</b>画面です。中3で面接練習・自己評価資料に使います。いつ:記録を確認したい時。"],
  cal:["s","⚙️ 設定する","<b>夜練・試合・テストの日を決める</b>画面です。直すと香凜さんのホームの日課が自動で変わります。上のボタンで種類を選んでから、日をタップします。"],
  dimp:["i","📥 取り込む","<b>学校ワークを入れる</b>画面です。写真→Claude→できたファイルを選ぶ、の順です。いつ:新しいワークを入れる時(1冊に1回)。"],
@@ -999,7 +999,7 @@ const RENDER={
     ${T("goTo('week')","","今日と今週",V,"今日、香凜さんが日課をどこまでやったかと、ドリルの×を見ます。","毎晩、寝る前に1分")}
     ${T("goTo('dpaper')","📝","紙の×を入れる",S,"紙のワークで×だった問題を印にします。次の日の「×の解き直し」に出ます。","紙のワークの丸つけが終わった後")}
     ${T("goTo('drep')","","問題の報告",V,`香凜さんが「この問題おかしい」を押した問題の一覧です(いま${nrep}件)。`,"件数が出ている時だけ")}
-    ${T("goTo('tests')","🧪","自宅テスト・計算10分(過去分もここ)",V,"今週の計算10分・今月の自宅テストのプリントと答え、これまでの結果を見ます。Claudeに送る結果のコピーもここ。","テストの日の前と、丸つけの後")}
+    ${T("goTo('tests')","🧪","自宅テスト・計算10分(確かめ問題もここ)",V,"今週の計算10分・今月の自宅テスト・確かめ問題(ワークの×から作ったもの)のプリントと答え、これまでの結果を見ます。Claudeに送る結果のコピーもここ。","テストの日の前と、丸つけの後")}
     ${T("goTo('netaParent')","","面接ネタ",V,"香凜さんの面接ネタ帳と、きょうのできごとの記録を見ます。文字でコピー・ファイル保存もできます。","記録を確認したい時")}
    </div>
 
@@ -2218,10 +2218,11 @@ const MANUAL=`## 全体
 
 ## 自宅テスト・計算10分
 - 週1回の「計算10分」(日曜)と月1回の「自宅テスト」のプリントは、Claudeが毎月作って、まなびばの中(tests フォルダ)に入れる。保護者がファイルを入れる作業は無い。
-- ホームの下の「🧪 自宅テスト・計算10分(過去分もここ)」と、保護者モードの同じ名前のボタンから開く。上に「今週・今月」の分、下に「これまで」の分と結果が出る。
+- ホームの下の「🧪 自宅テスト・計算10分(確かめ問題・過去分もここ)」と、保護者モードの「自宅テスト・計算10分(確かめ問題もここ)」から開く。上から「今週・今月」「確かめ問題」「これまで」の順に、プリントと結果が出る。
+- 確かめ問題は、ワークの×をClaudeに送った時に、Claudeがその×から作るプリント。Claudeがまなびばの中に入れるので、保護者がファイルを入れる作業は無い。日課には自動で出ない(やりたい日に開く)。香凜さんが自分で丸つけして、正解の数を入れる。まだやっていないものが上に出る。
 - 日課の「計算10分」の行をタップすると今週の1枚、自宅テストの日の①②の行をタップすると今月の自宅テストが開く。
 - プリントは画面で開いて、答えはノートに書いてよい(印刷は紙でやりたい時だけ)。答えは、テストの画面の下の「📕 答えを開く(丸つけ用)」と一覧の「答え」から、香凜さんの画面でも開ける(紙のドリルと同じく、答えを見て写さない約束)。計算10分は香凜さんが自分で丸つけ、自宅テストはおうちの人が丸つけ。
-- 丸つけしたら、計算10分は正解の数とかかった分、自宅テストは教科ごとの点・☆の数・空欄の数を入れて「記録する」。日課から開いた時、または保護者モードから今日の分を記録した時は、その行(計算10分/②丸つけ)に自動でチェックが付く。計算10分の「かかった分」は、日課のタイマーが動いていれば始めてからの分が自動で入る(直せる)。
+- 丸つけしたら、計算10分と確かめ問題は正解の数とかかった分、自宅テストは教科ごとの点・☆の数・空欄の数を入れて「記録する」。日課から開いた時、または保護者モードから今日の分を記録した時は、その行(計算10分/②丸つけ)に自動でチェックが付く。計算10分の「かかった分」は、日課のタイマーが動いていれば始めてからの分が自動で入る(直せる)。
 - 「📋 Claudeに送る結果をコピー」で、まだ送っていない結果を文字でコピーできる。Claudeのチャットに貼ると、次のテストに反映される。
 
 ## 日課表の設定(カレンダー)
@@ -2707,13 +2708,14 @@ RENDER.home=function(){
   exb=`<button class="exbtn ${hot?"hot":""}" onclick="goTo('exam')">📝 テスト範囲・提出物<span>${ex.subs.length?(lf.length?"提出物 のこり"+lf.length+"件"+(hot?"(もうすぐ締切)":""):"提出物 ぜんぶ終わり✓"):"範囲を見る"} ▶</span></button>`;}
  const okCards=(D.neta.cards||[]).filter(c=>c.status==="ok").length;
  const netaLink=`<button class="neta-link" onclick="goTo('neta-cards')">📖 香凜の面接ネタ帳<span> ${okCards}枚 ▶</span></button>`;
- const testsLink=`<button class="neta-link" onclick="goTo('tests')">🧪 自宅テスト・計算10分<span>(過去分もここ) ▶</span></button>`;
+ const testsLink=`<button class="neta-link" onclick="goTo('tests')">🧪 自宅テスト・計算10分<span>(確かめ問題・過去分もここ) ▶</span></button>`;
  qs("#s-home").innerHTML=head+exb+body+netaLink+testsLink;};
 
 /* --- 自宅テスト・計算10分 ---
  * プリント(PDF)と一覧は tests/ フォルダ(tests/tests.js の window.MANABIBA_TESTS)。Claudeが毎月足す。アプリ本体は触らない。
- * 結果は D.tests = {calc:{id:{ok,min,wrong,at,sent}}, hometest:{id:{sc:{教科:点},star,blank,memo,at,sent}}}(この端末の中だけ) */
-const testsList=()=>{const t=window.MANABIBA_TESTS||{};return{calc:Array.isArray(t.calc)?t.calc:[],hometest:Array.isArray(t.hometest)?t.hometest:[]};};
+ * 結果は D.tests = {calc:{id:{ok,min,wrong,at,sent}}, hometest:{id:{sc:{教科:点},star,blank,memo,at,sent}}, check:{calcと同じ形}}(この端末の中だけ)
+ * check=確かめ問題(ワークの×からClaudeが作るプリント)。日課の行とはつながない */
+const testsList=()=>{const t=window.MANABIBA_TESTS||{};return{calc:Array.isArray(t.calc)?t.calc:[],hometest:Array.isArray(t.hometest)?t.hometest:[],check:Array.isArray(t.check)?t.check:[]};};
 const testsIsParent=()=>document.body.classList.contains("parent");
 /** 今週の計算10分:日付が今日以前で一番新しい1枚(まだ無ければ一番先の1枚) */
 function testsCurCalc(){
@@ -2725,6 +2727,7 @@ function testsCurHome(){
  const past=a.filter(x=>x.month<=mo);return past.length?past[past.length-1]:(a[0]||null);}
 /** 今日の日課で、このテストに当たる行のkey(無ければnull)。保護者モードから記録してもチェックを付けるため */
 function testsTodayKey(kind,id){
+ if(kind==="check")return null;
  const cur=kind==="calc"?testsCurCalc():testsCurHome();if(!cur||cur.id!==id)return null;
  const keys=planDayInfo(today()).rows.map(r=>r.key);
  const k=kind==="calc"?"calc":"htmark";return keys.includes(k)?k:null;}
@@ -2748,23 +2751,27 @@ function testsHomeSummary(t,r){
  return [sc,r.star!==undefined&&r.star!==""?"☆"+r.star:"",r.blank!==undefined&&r.blank!==""?"空欄"+r.blank:""].filter(Boolean).join(" ");}
 /** 一覧の1行 */
 function testsRow(kind,t,cur){
- const r=testsRec(kind,t.id),sum=kind==="calc"?testsCalcSummary(t,r):testsHomeSummary(t,r);
- const when=kind==="calc"?mdOf(t.date)+"(日)":Number(t.month.slice(5))+"月";
+ const r=testsRec(kind,t.id),sum=kind==="hometest"?testsHomeSummary(t,r):testsCalcSummary(t,r);
+ const when=kind==="check"?`${t.sub?t.sub+" ・ ":""}${mdOf(t.date)}に追加`:kind==="calc"?mdOf(t.date)+"(日)":Number(t.month.slice(5))+"月";
  return `<div class="trow ${cur?"cur":""}">
   <button class="tmain" onclick="testsOpen('${kind}','${esc(t.id)}')"><b>${esc(t.title)}</b><small>${esc(when)}${sum?" ・ <span class=\"tres\">"+esc(sum)+"</span>":" ・ まだ"}</small></button>
   <button class="btn sub tbtn" onclick="testsPdf('${esc(t.q)}')">${kind==="calc"?"プリント":"問題"}</button>
   ${t.a?`<button class="btn sub tbtn" onclick="testsPdf('${esc(t.a)}')">答え</button>`:""}</div>`;}
 RENDER.tests=function(){
  const L=testsList(),cc=testsCurCalc(),ch=testsCurHome();
- if(!L.calc.length&&!L.hometest.length){
+ if(!L.calc.length&&!L.hometest.length&&!L.check.length){
   qs("#s-tests").innerHTML=`<div class="card"><p class="note">まだプリントが入っていません。毎月1日に、Claudeが新しいテストを入れます。</p></div>`;return;}
  const byDesc=(a,k)=>a.slice().sort((x,y)=>x[k]<y[k]?1:-1);
  const td=today(),mo=td.slice(0,7); // これからの週・月の分は出さない(その週・その月になったら「今週・今月」に出る)
  const pastC=byDesc(L.calc,"date").filter(t=>(!cc||t.id!==cc.id)&&t.date<=td),pastH=byDesc(L.hometest,"month").filter(t=>(!ch||t.id!==ch.id)&&t.month<=mo);
+ const chk=byDesc(L.check,"date"),chkS=[...chk.filter(t=>!testsRec("check",t.id)),...chk.filter(t=>testsRec("check",t.id))]; // まだの分を上に
  qs("#s-tests").innerHTML=`
   <div class="card"><h2>今週・今月</h2>
    ${cc?testsRow("calc",cc,true):""}${ch?testsRow("hometest",ch,true):""}
    <p class="note" style="margin-top:6px">プリントは画面で開いて、答えはノートに書いてOK。紙でやりたい時だけ印刷します。</p></div>
+  ${chkS.length?`<div class="card"><h2>確かめ問題</h2>
+   <p class="note">ワークで×だった所から作ったプリントです。</p>
+   ${chkS.map(t=>testsRow("check",t,!testsRec("check",t.id))).join("")}</div>`:""}
   <div class="card"><h2>これまで</h2>
    ${pastH.length?`<div class="tgroup">自宅テスト</div>${pastH.map(t=>testsRow("hometest",t,false)).join("")}`:""}
    ${pastC.length?`<div class="tgroup">計算10分</div>${pastC.map(t=>testsRow("calc",t,false)).join("")}`:""}
@@ -2778,8 +2785,8 @@ RENDER.ttest=function(){
  let h=`<div class="card"><h2>${esc(t.title)}</h2>
   <div class="btnrow"><button class="btn" onclick="testsPdf('${esc(t.q)}')">📄 ${S.kind==="calc"?"プリントを開く":"問題を開く"}</button>
 </div>
-  <p class="note" style="margin-top:6px">${S.kind==="calc"?"時間をはかって10分。途中式を書いてから答える。終わったら、残りの時間で見直し。":"教科ごとにタイマーをセット。決まり4つ(最初の1分で全部見る/迷ったら印をつけて次へ/最後の5分で空欄をうめる/大問ごとに終わった時刻をメモ)。"}答えはノートに書いてOK。</p></div>`;
- if(S.kind==="calc"){
+  <p class="note" style="margin-top:6px">${S.kind==="calc"?"時間をはかって10分。途中式を書いてから答える。終わったら、残りの時間で見直し。":S.kind==="check"?esc(t.note||"")+(t.min?`めやすは${esc(t.min)}分。`:""):"教科ごとにタイマーをセット。決まり4つ(最初の1分で全部見る/迷ったら印をつけて次へ/最後の5分で空欄をうめる/大問ごとに終わった時刻をメモ)。"}答えはノートに書いてOK。</p></div>`;
+ if(S.kind!=="hometest"){
   const tm=testsTimerMin(t);
   h+=`<div class="card"><h2>丸つけ</h2>
    ${t.a?`<div class="btnrow" style="margin-bottom:8px"><button class="btn sub" onclick="testsPdf('${esc(t.a)}')">📕 答えを開く(丸つけ用)</button></div>`:""}
@@ -2798,7 +2805,7 @@ function testsSave(){
  const S=TEST_SEL,t=S&&testsFind(S.kind,S.id);if(!t)return;
  const v=id=>{const e=qs("#"+id);return e?e.value.trim():"";},n=id=>{const x=v(id);return x===""?"":Math.max(0,parseInt(x,10)||0);};
  let rec;
- if(S.kind==="calc"){if(v("t_ok")===""){toast("正解の数を入れてね");return;}rec={ok:n("t_ok"),min:n("t_min"),wrong:v("t_wrong")};}
+ if(S.kind!=="hometest"){if(v("t_ok")===""){toast("正解の数を入れてね");return;}rec={ok:n("t_ok"),min:n("t_min"),wrong:v("t_wrong")};}
  else{const sc={};(t.subs||[]).forEach(([s],i)=>{sc[s]=n("t_s"+i);});rec={sc,star:n("t_star"),blank:n("t_blank"),memo:v("t_memo")};}
  rec.at=new Date().toISOString();rec.sent=false;
  D.tests[S.kind][t.id]=rec;save("tests");
@@ -2813,11 +2820,11 @@ function testsSave(){
 function testsCopy(){
  const L=testsList(),lines=[],marks=[];
  const add=(kind,t)=>{const r=testsRec(kind,t.id);if(r)lines.push({kind,t,r});};
- L.hometest.forEach(t=>add("hometest",t));L.calc.forEach(t=>add("calc",t));
+ L.hometest.forEach(t=>add("hometest",t));L.calc.forEach(t=>add("calc",t));L.check.forEach(t=>add("check",t));
  let use=lines.filter(x=>!x.r.sent);if(!use.length)use=lines;
  if(!use.length){toast("まだ記録がありません");return;}
- const txt="【自宅テスト・計算10分の結果】\n"+use.map(({kind,t,r})=>kind==="calc"
-   ?`・${t.title}(${mdOf(t.date)}):${r.ok}/${t.n||"?"}問、${r.min||"?"}分${r.wrong?"、×="+r.wrong:""}`
+ const txt="【自宅テスト・計算10分・確かめ問題の結果】\n"+use.map(({kind,t,r})=>kind!=="hometest"
+   ?`・${t.sub?t.sub+" ":""}${t.title}(${mdOf(t.date)}):${r.ok}/${t.n||"?"}問、${r.min||"?"}分${r.wrong?"、×="+r.wrong:""}`
    :`・${t.title}:${(t.subs||[]).map(([s,m])=>`${s} ${r.sc&&r.sc[s]!==""?r.sc[s]:"?"}/${m}`).join("、")}、☆${r.star===""?"?":r.star}、空欄${r.blank===""?"?":r.blank}${r.memo?"、メモ:"+r.memo:""}`).join("\n");
  copyText(txt);use.forEach(x=>{x.r.sent=true;});save("tests");}
 
