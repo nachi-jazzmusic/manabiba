@@ -655,6 +655,7 @@ mark.dr{background:var(--mint-soft);color:#2d7a5f;font-weight:700;border-bottom:
 
 <input type="file" id="fileDrill" accept=".json,application/json" multiple style="display:none" onchange="drillImportFile(this)">
 <input type="file" id="fileV4" accept=".json,application/json" style="display:none" onchange="importBackupFile(this)">
+<input type="file" id="filePaperX" accept=".json,.txt,application/json,text/plain" multiple style="display:none" onchange="paperXFile(this)">
 <input type="file" id="fileCards" accept=".json,.txt,application/json,text/plain" multiple style="display:none" onchange="cimpFile(this)">
 <input type="file" id="fileV3" accept=".json,application/json" style="display:none" onchange="importOldBackupFile(this)">
 <div class="ov" id="ov" onclick="if(event.target===this)closeOv()"><div class="ov-card"><button class="ov-x" onclick="closeOv()" aria-label="とじる">✕</button><div id="ovBody"></div></div></div>
@@ -927,7 +928,7 @@ const PINTRO={
  dimp:["i","📥 取り込む","<b>学校ワークを入れる</b>画面です。写真→Claude→できたファイルを選ぶ、の順です。いつ:新しいワークを入れる時(1冊に1回)。"],
  drep:["v","👀 見るだけ","香凜さんが<b>「この問題おかしい」を押した問題</b>の一覧です。いつ:件数が出ている時だけ。"],
  exam:["i","📥 取り込む","<b>テスト範囲表を入れる</b>画面です。写真→Claude→返事を貼る、の順です。いつ:範囲表をもらった時。"],
- dpaper:["s","⚙️ 設定する","<b>紙のワークで×だった問題</b>を印にする画面です。タップすると、次の日の「×の解き直し」に出ます。いつ:紙のワークの丸つけが終わった後。"],
+ dpaper:["s","⚙️ 設定する","<b>紙のワークで×だった問題</b>を印にする画面です。Claudeが作った×のファイルでまとめて入れるか、1問ずつタップします。次の日の「×の解き直し」に出ます。いつ:紙のワークの丸つけが終わった後。"],
  cimp:["i","📥 取り込む","<b>暗記カード(デッキ)を入れる</b>画面です。Claudeが作ったカードのファイルを選ぶか、返事を貼ります。いつ:新しいカードを作ってもらった時。"],
  cman:["s","⚙️ 設定する","暗記カードの<b>今日のカンペ</b>と、<b>終わっているデッキを「済み」にする</b>画面です。"],
  lman:["s","⚙️ 設定する","<b>リンク集</b>の、足す・消す・並べ替えをする画面です。"],
@@ -2190,6 +2191,7 @@ const MANUAL=`## 全体
 
 ## 紙の×を入れる(保護者モード→📝紙の×を入れる)
 - 紙のワークで×だった問題を、ワーク→ページ→問題番号の順にタップするとドリルの×に入る。あしたからの「×の解き直し」に出る。もう一度タップで取り消し。
+- 数が多い時は、まとめて入れられる:丸つけしたページの写真をClaudeに送ると、×のファイル(.json)を作ってもらえる。同じ画面の「📂 ×のファイルを選ぶ」で選ぶだけ。同じファイルを2回選んでも、×は二重に入らない。まちがえて入れた時は、すぐ下に出る「取り消す」で全部もどせる。まだ取り込んでいないワークの問題は入らず、その数が画面に出る。
 
 ## テスト範囲・提出物
 - 保護者モード→テスト範囲・提出物 で入れる。手順:①学校のテスト範囲表を撮る ②Claudeのプロジェクト「まなびば変換」で新しいチャットを開き、写真と「📋 Claudeに送る文をコピー」でコピーした文を送る ③Claudeの返事をコピーして貼り、「取り込む」。
@@ -3737,13 +3739,44 @@ function paperToggle(id){
  const i=h.findIndex(r=>r.paper&&r.d===today());
  if(i>=0){h.splice(i,1);if(!h.length)delete d.log[id];}else h.push({d:today(),ok:false,a:"(紙で×)",paper:true});
  save("drill");renderCurrent();}
+/* ×のファイル:{"paperX":["sci-w72-1-9",…],"key":"ファイルごとの名前"}。keyを記録(src)に残し、同じファイルを2回選んでも二重に入れない */
+let paperXMsg=null;
+function paperXParse(txt){
+ const i=txt.indexOf("{"),e=txt.lastIndexOf("}");let j=null;
+ try{j=JSON.parse(txt.slice(i,e+1));}catch(err){}
+ if(!j||!Array.isArray(j.paperX))throw new Error("×のファイルではないようです");
+ const ids=[...new Set(j.paperX.map(String))];
+ return{ids,key:String(j.key||ids.join(","))};}
+async function paperXFile(inp){
+ const fs=[...inp.files];inp.value="";if(!fs.length)return;
+ const X=drillIndex(),d=drillData(),m={add:[],same:0,none:0,err:[]};
+ for(const f of fs){
+  let p;try{p=paperXParse(await f.text());}catch(e){m.err.push(f.name+":"+e.message);continue;}
+  for(const id of p.ids){
+   if(!Object.prototype.hasOwnProperty.call(X.items,id)){m.none++;continue;}
+   const h=d.log[id]||(d.log[id]=[]);
+   if(h.some(r=>r.src===p.key||(r.paper&&r.d===today()))){m.same++;continue;}
+   h.push({d:today(),ok:false,a:"(紙で×)",paper:true,src:p.key});m.add.push({id,key:p.key});}}
+ if(m.add.length){const B=X.items[m.add[0].id].B;paperBk=B.bk;paperPage=B.page;save("drill");}
+ paperXMsg=m;renderCurrent();}
+function paperXUndo(){
+ const d=drillData(),m=paperXMsg;if(!m)return;
+ m.add.forEach(({id,key})=>{const h=d.log[id]||[],i=h.findIndex(r=>r.src===key);if(i>=0)h.splice(i,1);if(!h.length)delete d.log[id];});
+ paperXMsg=null;save("drill");renderCurrent();toast("取り消しました");}
+const paperXHtml=()=>{const m=paperXMsg;return `<div class="card"><h2>📂 まとめて入れる</h2>
+  <p class="note">丸つけしたページの写真をClaudeに送ると、×のファイルを作ってもらえます。</p>
+  <button class="btn big" onclick="qs('#filePaperX').click()">📂 ×のファイルを選ぶ</button>
+  ${m?`${m.add.length?`<p style="margin-top:8px">✅ ${m.add.length}問を×にしました。あしたからの「×の解き直し」に出ます。 <button class="btn sub sm" onclick="paperXUndo()">取り消す</button></p>`:""}
+   ${m.same?`<p class="note">${m.same}問は、もう入っています。</p>`:""}
+   ${m.none?`<p class="note" style="color:var(--red)">⚠️ ${m.none}問は、そのワークのページがまなびばに無いので入れていません。</p>`:""}
+   ${m.err.map(e=>`<p class="note" style="color:var(--red)">⚠️ ${esc(e)}</p>`).join("")}`:""}</div>`;};
 RENDER.dpaper=function(){
  const X=drillIndex(),el=qs("#s-dpaper");
  if(!X.books.length){el.innerHTML=`<div class="card"><p class="note">まだワークが入っていません。</p></div>`;return;}
  if(!X.books.some(b=>b.key===paperBk))paperBk=X.books[0].key;
  const bl=X.blocks.filter(B=>B.bk===paperBk),pages=[...new Set(bl.map(B=>B.page))];
  if(!pages.includes(paperPage))paperPage=pages[0];
- el.innerHTML=`<p class="note" style="margin-bottom:8px">紙のワークで×だった問題をタップすると、ドリルの×に入ります。入れた×は、<b>あしたからの「×の解き直し」</b>に出ます(もう一度タップで取り消し)。</p>
+ el.innerHTML=paperXHtml()+`<p class="note" style="margin-bottom:8px"><b>1問ずつ入れる時:</b>×だった問題をタップすると、ドリルの×に入ります。入れた×は、<b>あしたからの「×の解き直し」</b>に出ます(もう一度タップで取り消し)。</p>
   <div class="segs">${X.books.map(b=>`<button class="${b.key===paperBk?"on":""}" onclick="paperBk='${esc(b.key).replace(/'/g,"")}';paperPage=null;renderCurrent()">${esc(subLabel(b.subject))} ${esc(b.workbook)}</button>`).join("")}</div>
   <div class="pgchips" style="margin-bottom:10px">${pages.map(p=>`<button class="pgc ${p===paperPage?"cur":""}" onclick="paperPage=${p};renderCurrent()">p${p}</button>`).join("")}</div>
   <div class="card">${bl.filter(B=>B.page===paperPage).map(B=>`<div class="unit"><h3>大問 ${esc(B.bl.no)}</h3><div class="chs">${(B.bl.items||[]).map(it=>{
